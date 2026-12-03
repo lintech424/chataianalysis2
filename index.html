@@ -1,764 +1,1765 @@
 <!DOCTYPE html>
-<html lang="my" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lin Chart AI Pro — XAUUSD ICT/SMC</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Lin Chart AI • ICT/SMC Pro Analyzer</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-2: #192232;
-      --text: #e6edf7;
-      --muted: #93a2b8;
-      --border: #243044;
-      --accent: #3b82f6;
-      --accent-2: #eab308;
-      --green: #10b981;
-      --red: #ef4444;
-      --amber: #f59e0b;
-    }
-    [data-theme="light"] {
-      --bg: #f4f7fb;
+      --bg: #f3f5f8;
       --card: #ffffff;
-      --card-2: #eef2f7;
-      --text: #0f172a;
-      --muted: #55657d;
-      --border: #dbe3ef;
-      --accent: #2563eb;
-      --accent-2: #d97706;
-      --green: #059669;
-      --red: #dc2626;
-      --amber: #d97706;
+      --card-soft: #f8fafc;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --blue: #2563eb;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --pill-bg: #f1f5f9;
+      --bull-bg: #dcfce7;
+      --bull-text: #166534;
+      --bear-bg: #fee2e2;
+      --bear-text: #991b1b;
+      --neutral-bg: #f3f4f6;
+      --neutral-text: #374151;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
     }
-    * { box-sizing: border-box; }
+
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-soft: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263248;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --blue: #60a5fa;
+      --gold: #fbbf24;
+      --danger: #f87171;
+      --pill-bg: #1e293b;
+      --bull-bg: rgba(16, 185, 129, 0.16);
+      --bull-text: #6ee7b7;
+      --bear-bg: rgba(239, 68, 68, 0.16);
+      --bear-text: #fca5a5;
+      --neutral-bg: rgba(148, 163, 184, 0.15);
+      --neutral-text: #cbd5e1;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 14px;
-      line-height: 1.45;
+      display: flex;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
     }
-    .app { max-width: 920px; margin: 0 auto; display: grid; gap: 12px; }
-    .card {
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 16px 16px 96px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .topbar h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .access-bar {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-    h1, h2, h3, p { margin: 0; }
-    h1 { font-size: 18px; }
-    h2 { font-size: 15px; margin-bottom: 8px; }
-    .muted { color: var(--muted); font-size: 12px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      background: var(--card-2);
-      color: var(--text);
+
+    .badge-admin { color: var(--gold); font-weight: 700; }
+    .badge-ok { color: var(--primary); font-weight: 700; }
+    .badge-warn { color: var(--gold); font-weight: 700; }
+    .badge-err { color: var(--danger); font-weight: 700; }
+
+    .card {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
     }
-    textarea { min-height: 64px; resize: vertical; }
-    button {
-      background: var(--card-2);
-      color: var(--text);
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card-soft);
+      padding: 4px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
     }
-    button:hover { opacity: 0.92; }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.gold { background: var(--accent-2); border-color: var(--accent-2); color: #111; }
-    button.success { background: var(--green); border-color: var(--green); color: #fff; }
-    button.danger { background: var(--red); border-color: var(--red); color: #fff; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: var(--card-2); border: 1px solid var(--border);
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #ffffff;
     }
-    .b-green { color: var(--green); border-color: rgba(16,185,129,.35); }
-    .b-red { color: var(--red); border-color: rgba(239,68,68,.35); }
-    .b-amber { color: var(--amber); border-color: rgba(245,158,11,.35); }
-    .upload-box {
-      border: 1.5px dashed var(--border);
-      border-radius: 12px;
-      padding: 14px;
+
+    .preview-box {
+      width: 100%;
+      height: 190px;
+      border-radius: 14px;
+      border: 2px dashed var(--border);
+      background: var(--card-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #020617;
+    }
+
+    .placeholder-text {
+      color: var(--muted);
+      font-size: 13px;
       text-align: center;
-      background: var(--card-2);
+      padding: 0 16px;
+      line-height: 1.5;
     }
-    .preview-img {
-      max-width: 100%; max-height: 260px; border-radius: 10px; margin-top: 10px; display: none;
-    }
-    .step-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      margin-bottom: 8px;
-    }
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    .status-caption {
+      text-align: center;
       font-size: 12px;
-      white-space: pre-wrap;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      overflow-x: auto;
+      color: var(--muted);
+      margin: 10px 0 12px;
     }
-    .history-item {
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-secondary {
+      background: var(--card-soft);
       border: 1px solid var(--border);
-      background: var(--card-2);
       border-radius: 12px;
       padding: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-analyze {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-analyze:active { background: var(--primary-dark); }
+    .btn-analyze:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin-bottom: 8px;
     }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,.6);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+
+    .pair-title {
+      font-size: 17px;
+      font-weight: 800;
     }
+
+    .conf-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .meta-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .signal-banner {
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin: 8px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .signal-banner.bullish { background: var(--bull-bg); color: var(--bull-text); }
+    .signal-banner.bearish { background: var(--bear-bg); color: var(--bear-text); }
+    .signal-banner.neutral { background: var(--neutral-bg); color: var(--neutral-text); }
+
+    .exec-chip {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.14);
+      color: inherit;
+      white-space: nowrap;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+    }
+
+    .tp-stack {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tp-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      cursor: pointer;
+    }
+
+    .tp-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .tp-price {
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .tp-rr {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .calc-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .calc-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+      margin-bottom: 8px;
+    }
+
+    .calc-inputs input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .calc-output {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .lot-highlight {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .lot-highlight.warn {
+      color: var(--danger);
+    }
+
+    .risk-warning {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      background: var(--bear-bg);
+      color: var(--bear-text);
+      font-weight: 600;
+      display: none;
+    }
+
+    .confluence-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .c-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .reason-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+
+    .reason-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .history-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .wl-summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .wl-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+    }
+
+    .wl-pill.win { background: var(--bull-bg); color: var(--bull-text); border-color: transparent; }
+    .wl-pill.loss { background: var(--bear-bg); color: var(--bear-text); border-color: transparent; }
+    .wl-pill.other { background: var(--neutral-bg); color: var(--neutral-text); border-color: transparent; }
+
+    .history-item {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .history-item:last-child { margin-bottom: 0; }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .outcome-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .outcome-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 4px 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .outcome-btn.active-win { background: var(--bull-bg); color: var(--bull-text); border-color: var(--primary); }
+    .outcome-btn.active-loss { background: var(--bear-bg); color: var(--bear-text); border-color: var(--danger); }
+    .outcome-btn.active-be { background: var(--neutral-bg); color: var(--text); border-color: var(--gold); }
+    .outcome-btn.active-skip { background: var(--neutral-bg); color: var(--muted); border-color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 440px; }
+
+    .modal {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      width: 100%;
+      max-width: 390px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 { margin: 0 0 10px; font-size: 16px; }
+
+    .modal input, .modal select, .modal textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      background: var(--card-soft);
+      color: var(--text);
+    }
+
+    .token-box {
+      background: var(--pill-bg);
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    .brand-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Header -->
-    <div class="card between">
-      <div>
-        <h1>📊 Lin Chart AI Pro <span class="badge b-amber">ICT / SMC</span></h1>
-        <p class="muted">@linwathan &lt; Lin Technology &gt; • XAUUSD Multi-TF Precision</p>
-      </div>
-      <div class="row">
-        <span class="badge" id="pointsBadge">💎 Points: <strong id="pointsVal">0</strong></span>
-        <span class="badge b-green" id="trialBadge">🎁 Trial: <strong id="trialVal">1</strong></span>
-        <button id="openSettingsBtn">⚙️ API &amp; Token</button>
-        <button id="themeBtn">🌓 Theme</button>
+  <div class="app-shell">
+    <div class="topbar">
+      <h1>Chart AI Pro</h1>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+        <button class="icon-btn" id="tokenBtn" onclick="openTokenModal()">💎 Points</button>
+        <button class="icon-btn" id="adminBtn" onclick="openAdminModal()">👑 Admin</button>
+        <button class="icon-btn" onclick="openSettings()">⚙️ API</button>
       </div>
     </div>
 
-    <!-- Session, News & Risk Settings -->
+    <div class="access-bar">
+      <div id="accessStatusText">Checking points...</div>
+      <button class="icon-btn" id="accessActionBtn" style="padding:4px 8px;" onclick="openTokenModal()">Add Points</button>
+    </div>
+
     <div class="card">
-      <h2>🕒 Session, News Guard &amp; Risk Parameters</h2>
-      <div class="grid-3">
-        <div>
-          <label for="timeframeSel">Timeframe Setup</label>
-          <select id="timeframeSel">
-            <option value="1H Bias + 15m Sniper">1H Bias + 15m Sniper</option>
-            <option value="1H Bias + 5m Execution">1H Bias + 5m Execution</option>
-            <option value="4H Bias + 1H Structure">4H Bias + 1H Structure</option>
-          </select>
-        </div>
-        <div>
-          <label for="sessionSel">Trading Session</label>
-          <select id="sessionSel">
-            <option value="London Session">London Session</option>
-            <option value="New York Open (9:00 AM EST)">New York Open (9:00 AM EST)</option>
-            <option value="London / NY Overlap">London / NY Overlap</option>
-            <option value="Asian Session">Asian Session</option>
-          </select>
-        </div>
-        <div>
-          <label for="newsSel">News / Volatility Guard</label>
-          <select id="newsSel">
-            <option value="Normal Volatility (No High News)">Normal Volatility (No High News)</option>
-            <option value="High-Impact News Soon (Strict Filter)">High-Impact News Soon (Strict Filter)</option>
-            <option value="Low Volatility / Range Caution">Low Volatility / Range Caution</option>
-          </select>
-        </div>
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tabBoth" onclick="setMode('auto')">Auto (Best Setup)</button>
+        <button class="mode-tab" id="tabLimit" onclick="setMode('limit')">Pullback Limit</button>
+        <button class="mode-tab" id="tabInstant" onclick="setMode('market')">Instant Buy/Sell</button>
       </div>
 
-      <div class="grid-3" style="margin-top:10px;">
-        <div>
-          <label for="balanceInput">Account Balance ($)</label>
-          <input id="balanceInput" type="number" step="10" value="1000" />
+      <div class="preview-box" id="previewBox">
+        <div class="placeholder-text" id="placeholderText">
+          📊 Chart ပုံကို ဖုန်းကင်မရာဖြင့် ရိုက်ပါ၊ Gallery မှ ရွေးပါ သို့မဟုတ် Paste လုပ်ပါ<br />
+          <small>1 Analysis = 1 Point • First-time User gets 1 Free Trial</small>
         </div>
-        <div>
-          <label for="riskPctInput">Risk Per Trade (%)</label>
-          <input id="riskPctInput" type="number" step="0.1" value="1.0" />
-        </div>
-        <div>
-          <label for="refPriceInput">Current / Reference Price (Optional)</label>
-          <input id="refPriceInput" type="text" placeholder="e.g. 2745.50" />
-        </div>
+        <img id="chartImg" style="display:none;" alt="Chart preview" />
       </div>
+
+      <div class="status-caption" id="statusCaption">Upload, capture, or paste chart to get started</div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="clearImage()">🗑️ Delete</button>
+        <button class="btn-secondary" onclick="document.getElementById('cameraInput').click()">📷 Camera</button>
+      </div>
+      <div class="btn-row-3">
+        <button class="btn-secondary" onclick="document.getElementById('galleryInput').click()">🖼️ Gallery</button>
+        <button class="btn-secondary" onclick="pasteFromClipboard()">📋 Paste</button>
+        <button class="btn-secondary" onclick="openSettings()">📝 Note</button>
+      </div>
+
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)" />
+      <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleFile(event)" />
+
+      <button class="btn-analyze" id="analyzeBtn" onclick="analyzeChart()" disabled>✨ Analyze Chart (1 Point)</button>
     </div>
 
-    <!-- Chart Upload & Analyze -->
-    <div class="card">
-      <h2>🖼️ Chart Screenshot &amp; Analysis</h2>
-      <div class="upload-box">
-        <input id="chartFileInput" type="file" accept="image/*" />
-        <p class="muted" style="margin-top:6px;">
-          XAUUSD 15m / 1H chart screenshot တင်ပါ (Discount/Premium range, Liquidity sweep, BOS/CHoCH, FVG/OB ရှင်းလင်းစွာ ပါရမည်)
-        </p>
-        <img id="previewImg" class="preview-img" alt="Chart Preview" />
-      </div>
-      <div style="margin-top:10px;">
-        <label for="extraNoteInput">Extra Context / Bias Note (Optional)</label>
-        <textarea id="extraNoteInput" placeholder="ဥပမာ - 1H bearish order block ကို sweep လုပ်ပြီး 15m မှာ CHoCH ဖြစ်နေတယ်..."></textarea>
-      </div>
-      <div class="between" style="margin-top:10px;">
-        <span class="muted" id="statusText">Ready • 1 Analysis = 1 Point (or 1 Free Trial)</span>
-        <button class="primary" id="analyzeBtn">⚡ Analyze Chart</button>
-      </div>
-    </div>
-
-    <!-- Signal & Step-by-Step Alignment Output -->
     <div class="card" id="resultCard" style="display:none;">
-      <div class="between" style="margin-bottom:10px;">
+      <div class="result-header">
         <div>
-          <h2 id="signalTitle">Signal Result</h2>
-          <p class="muted" id="signalMeta"></p>
+          <span class="pair-title" id="resPair">XAUUSD</span>
+          <span style="font-size:12px; color:var(--muted); margin-left:6px;" id="resTimeframe">15m</span>
         </div>
-        <span class="badge" id="biasBadge">NEUTRAL</span>
+        <span class="conf-badge" id="resConfidence">Confidence: High</span>
       </div>
 
-      <div class="grid-3" style="margin-bottom:12px;">
-        <div class="step-item">
-          <div class="muted">Execution / Zone</div>
-          <strong id="execModeText">-</strong>
-          <div class="muted" id="zoneText">-</div>
+      <div class="meta-pills">
+        <span class="meta-pill" id="resSession">🕒 Session: -</span>
+        <span class="meta-pill" id="resRange">📍 Zone: -</span>
+        <span class="meta-pill" id="resInvalidation">⚠️ Invalidation: -</span>
+      </div>
+
+      <div class="signal-banner bullish" id="signalBanner">
+        <div>
+          <div style="font-size:11px; opacity:0.85; font-weight:700;">SIGNAL DIRECTION</div>
+          <div style="font-size:15.5px; font-weight:800;" id="resSignal">Bullish Setup</div>
         </div>
-        <div class="step-item">
-          <div class="muted">Entry / SL / TP1-TP3</div>
-          <div class="mono" id="levelsText" style="margin-top:4px; padding:6px;">-</div>
+        <div class="exec-chip" id="resOrderType">BUY LIMIT</div>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric-box" onclick="copyText(this.querySelector('.metric-value'))">
+          <div class="metric-label">🎯 Entry Price / Zone</div>
+          <div class="metric-value" id="resEntry">-</div>
         </div>
-        <div class="step-item">
-          <div class="muted">R:R &amp; Est. Lot</div>
-          <strong id="rrLotText">-</strong>
-          <div class="muted" id="riskCapText">-</div>
+        <div class="metric-box" onclick="copyText(this.querySelector('.metric-value'))">
+          <div class="metric-label">🛑 Stop Loss</div>
+          <div class="metric-value" id="resSL">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">⚖️ Calculated R:R (TP2)</div>
+          <div class="metric-value" id="resRR">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">📏 Risk Distance</div>
+          <div class="metric-value" id="resRiskDist">-</div>
         </div>
       </div>
 
-      <h2>🧭 Step-by-Step Premium/Discount &amp; Liquidity Alignment</h2>
-      <div id="alignmentStepsBox"></div>
-
-      <div class="between" style="margin-top:10px;">
-        <button id="toggleJsonBtn">{ } View Structured JSON</button>
-        <div class="row">
-          <button class="gold" id="sendVipBtn">👑 Send VIP Channel</button>
-          <button id="sendFreeBtn">📢 Send Free Channel</button>
+      <div class="metric-label" style="margin-bottom:6px;">✅ Take Profit Targets (Tap to copy)</div>
+      <div class="tp-stack">
+        <div class="tp-box" onclick="copyText(this.querySelector('.tp-price'))">
+          <div class="tp-tag">TP 1</div>
+          <div class="tp-price" id="resTP1">-</div>
+          <div class="tp-rr" id="resRR1">R:R -</div>
+        </div>
+        <div class="tp-box" onclick="copyText(this.querySelector('.tp-price'))">
+          <div class="tp-tag">TP 2</div>
+          <div class="tp-price" id="resTP2">-</div>
+          <div class="tp-rr" id="resRR2">R:R -</div>
+        </div>
+        <div class="tp-box" onclick="copyText(this.querySelector('.tp-price'))">
+          <div class="tp-tag">TP 3</div>
+          <div class="tp-price" id="resTP3">-</div>
+          <div class="tp-rr" id="resRR3">R:R -</div>
         </div>
       </div>
-      <div class="mono" id="jsonOutputBox" style="display:none; margin-top:8px;"></div>
+
+      <div class="calc-box">
+        <div class="metric-label">🧮 Risk / Lot Size Calculator</div>
+        <div class="calc-inputs">
+          <div>
+            <div class="metric-label">Balance ($)</div>
+            <input type="number" id="calcBalance" value="500" min="1" step="any" oninput="updateLotCalculator()" />
+          </div>
+          <div>
+            <div class="metric-label">Risk (%)</div>
+            <input type="number" id="calcRiskPct" value="1" min="0.1" max="50" step="0.1" oninput="updateLotCalculator()" />
+          </div>
+        </div>
+        <div class="calc-output">
+          <span style="color:var(--muted);" id="calcRiskUsd">Risk Amount: $5.00</span>
+          <span class="lot-highlight" id="calcLotResult">0.01 Lot</span>
+        </div>
+        <div class="risk-warning" id="calcRiskWarning"></div>
+      </div>
+
+      <div class="confluence-tags" id="confluenceTags"></div>
+
+      <div class="reason-box">
+        <div class="metric-label" style="margin-bottom:4px;">📝 ICT / SMC Technical Breakdown</div>
+        <p class="reason-text" id="resReason">-</p>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="btn-secondary" onclick="copyShortSignal()">⚡ Copy Short</button>
+        <button class="btn-secondary" style="background:var(--primary); color:#fff; border-color:var(--primary);" onclick="copyFullSignal()">📋 Copy Full Signal</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <button class="btn-secondary" style="background:var(--gold); color:#111827; border-color:var(--gold); font-weight:700;" onclick="sendSignalToBot('vip')">👑 Send VIP Channel</button>
+        <button class="btn-secondary" style="background:var(--blue); color:#ffffff; border-color:var(--blue); font-weight:700;" onclick="sendSignalToBot('free')">📢 Send Free Channel</button>
+      </div>
     </div>
 
-    <!-- History & Outcome Tagging -->
-    <div class="card">
-      <div class="between" style="margin-bottom:8px;">
-        <h2>📜 Signal History &amp; Outcome Tagging</h2>
-        <div class="row" id="outcomeStats">
-          <span class="badge b-green">WIN: <strong id="winCount">0</strong></span>
-          <span class="badge b-red">LOSS: <strong id="lossCount">0</strong></span>
-          <span class="badge b-amber">BE/SKIP: <strong id="otherCount">0</strong></span>
+    <div class="card" id="historyCard">
+      <div class="history-header">
+        <h3 class="history-title">🕒 Recent Signal History</h3>
+        <div class="wl-summary">
+          <span class="wl-pill win" id="wlWinBadge">W: 0</span>
+          <span class="wl-pill loss" id="wlLossBadge">L: 0</span>
+          <span class="wl-pill other" id="wlOtherBadge">BE/S: 0</span>
+          <button class="icon-btn" style="padding:4px 8px;" onclick="clearHistory()">Clear</button>
         </div>
       </div>
-      <div id="historyList"><p class="muted">No signals analyzed yet.</p></div>
+      <div id="historyList">
+        <div class="placeholder-text" style="padding:10px 0;">No signal history yet.</div>
+      </div>
+    </div>
+
+    <div class="brand-footer">✨ Lin Technology &lt; Admin Lin &gt;</div>
+  </div>
+
+  <!-- User Point Token Modal -->
+  <div class="modal-backdrop" id="tokenModal">
+    <div class="modal">
+      <h3>Point Token &amp; Free Trial</h3>
+      <p style="font-size:12px; color:var(--muted); margin-top:0; line-height:1.5;">
+        ပထမဆုံး <strong>1 ကြိမ် Free Trial</strong> ရရှိပါမည်။ Point ထပ်ထည့်လိုပါက Admin ထံက ဝယ်ယူထားတဲ့ Point Token ကို ထည့်သွင်းပါ။<br />
+        Point ဝယ်ယူရန် ဆက်သွယ်ရန် — <strong>@linwathan &lt; Lin Technology &gt;</strong>
+      </p>
+      <input type="text" id="userTokenInput" placeholder="Paste your point token (LIN-...)" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-secondary" onclick="closeModal('tokenModal')">Close</button>
+        <button class="btn-analyze" style="width:auto; padding:10px 16px;" onclick="activateUserToken()">Add Points</button>
+      </div>
     </div>
   </div>
 
-  <!-- Settings & Token Modal -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="card modal">
-      <div class="between" style="margin-bottom:10px;">
-        <h2>⚙️ API Key, User ID &amp; Token Redeem</h2>
-        <button id="closeSettingsBtn">✕</button>
-      </div>
-      <div style="margin-bottom:10px;">
-        <label for="apiKeyInput">Gemini API Key (saved in browser localStorage)</label>
-        <input id="apiKeyInput" type="password" placeholder="AIza..." />
-      </div>
-      <div style="margin-bottom:10px;">
-        <label for="userIdInput">User ID (e.g. tg_9046490195)</label>
-        <input id="userIdInput" type="text" placeholder="tg_your_id" />
-      </div>
-      <div style="margin-bottom:10px;">
-        <label for="redeemTokenInput">Redeem Point Token (LIN.xxx.xxx)</label>
-        <div class="row">
-          <input id="redeemTokenInput" type="text" placeholder="LIN.eyJwdHMiOjEw..." style="flex:1;" />
-          <button class="success" id="redeemBtn">Redeem</button>
+  <!-- Admin Point Generator Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <h3>👑 Admin Panel (Custom Points)</h3>
+      <div id="adminAuthBox">
+        <input type="password" id="adminPassInput" placeholder="Enter Admin Passcode..." />
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn-secondary" onclick="closeModal('adminModal')">Cancel</button>
+          <button class="btn-analyze" style="width:auto; padding:10px 16px;" onclick="unlockAdmin()">Unlock Admin</button>
         </div>
       </div>
-      <div class="between">
-        <span class="muted" id="modalMsg"></span>
-        <button class="primary" id="saveSettingsBtn">Save Settings</button>
+
+      <div id="adminPanelBox" style="display:none;">
+        <p style="font-size:12px; color:var(--gold); margin-top:0; font-weight:600;">
+          ✅ Admin Unlimited Mode Active (1 Analysis = 1 Point)
+        </p>
+
+        <label class="metric-label">User Label / Buyer Name</label>
+        <input type="text" id="genUserLabel" placeholder="e.g. Member 01" />
+
+        <label class="metric-label">Points Pack (ရောင်းချမည့် Point အရေအတွက်)</label>
+        <select id="genPoints" onchange="toggleCustomPointsInput()">
+          <option value="5">5 Points</option>
+          <option value="10" selected>10 Points</option>
+          <option value="25">25 Points</option>
+          <option value="50">50 Points</option>
+          <option value="100">100 Points</option>
+          <option value="custom">✏️ Custom Points</option>
+        </select>
+
+        <input
+          type="number"
+          id="genCustomPoints"
+          placeholder="Enter custom points (e.g. 15, 30, 200)"
+          min="1"
+          max="100000"
+          step="1"
+          style="display:none;"
+        />
+
+        <button class="btn-analyze" style="margin-bottom:10px;" onclick="generatePointToken()">💎 Generate Point Token</button>
+
+        <div class="token-box" id="generatedTokenBox">No point token generated yet.</div>
+        <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="copyGeneratedToken()">📋 Copy Token</button>
+          <button class="btn-secondary" onclick="lockAdmin()">🔒 Lock Admin</button>
+          <button class="btn-secondary" onclick="closeModal('adminModal')">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>Gemini API &amp; Strategy Note</h3>
+      <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key here..." />
+      <textarea id="noteInput" rows="2" placeholder="Optional note (e.g., London session XAUUSD 15m FVG)"></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-secondary" onclick="closeModal('settingsModal')">Cancel</button>
+        <button class="btn-analyze" style="width:auto; padding:10px 16px;" onclick="saveSettings()">Save</button>
       </div>
     </div>
   </div>
 
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    const ADMIN_PASSCODE = "LINADMIN2026";
+    const TOKEN_SECRET_SALT = "LIN_TECH_XAU_2026";
+    const CONTACT_LABEL = "@linwathan < Lin Technology >";
+    const BACKEND_API_URL = ""; // ဥပမာ "https://your-backend.example.com" (လွတ်ထားရင် local mode ဖြင့် အလုပ်လုပ်မည်)
 
-    const STORAGE_KEYS = {
-      theme: "lin_chart_theme_v3",
-      apiKey: "gemini_api_key",
-      userId: "lin_chart_user_id",
-      points: "lin_chart_points_local",
-      trialUsed: "lin_chart_trial_used_local",
-      history: "lin_chart_signal_history_v3",
-      secretSalt: "LIN_TECH_XAU_2026"
-    };
+    const HISTORY_KEY = "lin_signal_history_v2";
+    const POINTS_KEY = "lin_user_points_v1";
+    const USED_TOKEN_SIGS_KEY = "lin_used_token_sigs_v1";
+    const FREE_TRIAL_USED_KEY = "lin_free_trial_used_v1";
 
-    let selectedImageBase64 = "";
-    let selectedImageMime = "image/jpeg";
-    let latestResult = null;
+    let base64Image = null;
+    let imageMime = "image/jpeg";
+    let executionMode = "auto";
+    let lastGeneratedToken = "";
+    let lastSignalData = null;
+    let backendSynced = false;
 
-    const $ = (id) => document.getElementById(id);
+    const BASE_SYSTEM_PROMPT = `You are a senior institutional ICT & Smart Money Concepts (SMC) chart analyst specializing in XAUUSD (15m/1H), Forex, Indices, and Crypto.
+Inspect the uploaded chart image rigorously and provide actionable, structurally valid trade setups—especially Pullback Limit entries when price has completed an expansion move.
 
-    function initTheme() {
-      const saved = localStorage.getItem(STORAGE_KEYS.theme) || "dark";
-      document.documentElement.setAttribute("data-theme", saved);
-    }
+### ICT / SMC Analytical Protocol:
+1. **Market Structure & Bias**: Identify external/internal swing highs & lows, Break of Structure (BOS), Change of Character (CHoCH / MSS), and overall directional bias (bullish, bearish, or neutral).
+2. **Session & Dealing Range**: Identify the likely session context if visible or infer standard session structure (Asian / London / New York / Overlap / Unclear), and determine whether the entry POI sits in Discount (<50% for Longs) or Premium (>50% for Shorts).
+3. **Pullback Limit vs. Instant Market Execution**:
+   - **Buy Limit / Sell Limit (Pullback Limit)**: Whenever price has already made an impulsive expansion leg (BOS/MSS) and is currently extended away from the Point of Interest, locate the newly formed or unmitigated Discount/Premium Fair Value Gap (FVG), Inversion FVG (IFVG), Breaker Block, or Order Block left behind by that expansion leg and output a **Buy Limit** or **Sell Limit** at that pullback zone.
+   - **Instant Buy / Instant Sell**: Choose ONLY when current price is ALREADY tapping/rejecting a valid POI with visible displacement/rejection candle and clean room to TP1.
+   - **No Trade**: Reserve ONLY for completely directionless/choppy consolidation with no clear BOS/CHoCH, no identifiable FVG/OB POI, or when R:R to TP2 is below 1:1.5.
+4. **Stop Loss, Invalidation & 3-Tier Take Profit (TP1, TP2, TP3)**:
+   - Extract exact numeric price levels visible on the chart's right-hand price axis. Never invent prices off the visible scale.
+   - **Stop Loss**: Place strictly beyond the structural swing low/high or POI invalidation wick.
+   - **Invalidation**: Specify exact price level or structural condition that invalidates the setup.
+   - **TP1**: Conservative target at nearest internal liquidity / ~1:1.2 R:R level.
+   - **TP2**: Main structural target at opposing swing high/low / major FVG fill (minimum 1:2.0 R:R).
+   - **TP3**: Extended runner target at external BSL/SSL liquidity pool (1:3.0+ R:R).
 
-    function getUserId() {
-      const saved = localStorage.getItem(STORAGE_KEYS.userId);
-      if (saved) return saved;
-      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? `tg_${tg.initDataUnsafe.user.id}` : "tg_guest";
-      localStorage.setItem(STORAGE_KEYS.userId, tgUser);
-      return tgUser;
-    }
+Return ONLY valid JSON matching this exact schema:
+{
+  "pair": "e.g. XAUUSD",
+  "timeframe": "e.g. 15m",
+  "session": "e.g. London / NY",
+  "bias": "bullish | bearish | neutral",
+  "confidence": "High | Medium | Low",
+  "dealing_range": "Discount | Premium | Equilibrium",
+  "execution_mode": "Buy Limit | Sell Limit | Instant Buy | Instant Sell | No Trade",
+  "signal_title": "e.g. Strong Bullish Displacement + 15m FVG Pullback",
+  "entry_price": "exact numeric price or tight zone e.g. 3705.00 - 3710.00",
+  "stop_loss": "exact numeric price e.g. 3692.00",
+  "invalidation": "e.g. Candle close below 3690.00",
+  "tp1": "exact numeric price e.g. 3725.00",
+  "tp2": "exact numeric price e.g. 3745.00",
+  "tp3": "exact numeric price e.g. 3770.00",
+  "confluences": ["e.g. SSL Sweep", "Bullish BOS", "15m Discount FVG", "Pullback Limit"],
+  "reason": "Concise 3-4 sentence institutional explanation detailing structure break, why a pullback limit into the FVG/OB is optimal, SL invalidation, and TP1-TP3 targets."
+}`;
 
-    function getPoints() {
-      const raw = localStorage.getItem(STORAGE_KEYS.points);
-      if (raw === null) {
-        localStorage.setItem(STORAGE_KEYS.points, "2");
-        return 2;
+    function getTelegramUserId() {
+      try {
+        const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
+          ? window.Telegram.WebApp.initDataUnsafe.user
+          : null;
+        return u && u.id ? Number(u.id) : null;
+      } catch (e) {
+        return null;
       }
-      return Math.max(0, parseInt(raw, 10) || 0);
     }
 
-    function setPoints(val) {
-      localStorage.setItem(STORAGE_KEYS.points, String(Math.max(0, val)));
-      renderQuotaBadges();
-    }
-
-    function isTrialAvailable() {
-      return localStorage.getItem(STORAGE_KEYS.trialUsed) !== "1";
-    }
-
-    function consumeTrial() {
-      localStorage.setItem(STORAGE_KEYS.trialUsed, "1");
-      renderQuotaBadges();
-    }
-
-    function renderQuotaBadges() {
-      $("pointsVal").textContent = String(getPoints());
-      $("trialVal").textContent = isTrialAvailable() ? "1" : "Used";
-      $("trialBadge").className = isTrialAvailable() ? "badge b-green" : "badge";
-    }
-
-    function simpleFnv1a32Hex(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619) >>> 0;
+    function getEffectiveUserId() {
+      const tgUid = getTelegramUserId();
+      if (tgUid) return `tg_${tgUid}`;
+      let devId = localStorage.getItem("lin_fallback_uid");
+      if (!devId) {
+        devId = "web_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("lin_fallback_uid", devId);
       }
-      return h.toString(16).padStart(8, "0");
+      return devId;
     }
 
-    function verifyAndParseToken(tokenStr) {
-      const parts = tokenStr.trim().split(".");
-      if (parts.length !== 3 || parts[0] !== "LIN") {
-        throw new Error("Token format မမှန်ပါ (LIN.<payload>.<sig>)");
-      }
-      const [, b64, sig] = parts;
-      const expected = simpleFnv1a32Hex(`${b64}.${STORAGE_KEYS.secretSalt}`);
-      if (sig !== expected) {
-        throw new Error("Token signature မှားယွင်းနေပါသည်");
-      }
-      const norm = b64.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(b64.length / 4) * 4, "=");
-      const jsonStr = decodeURIComponent(escape(atob(norm)));
-      const data = JSON.parse(jsonStr);
-      const pts = parseInt(data.pts, 10);
-      if (!pts || pts <= 0) throw new Error("Token point ပမာဏ မမှန်ပါ");
-      return { pts, label: data.u || "Member" };
+    function hasBackendUrl() {
+      return Boolean(BACKEND_API_URL && BACKEND_API_URL.trim().startsWith("http"));
     }
 
-    function calcLotEstimate(balance, riskPct, entry, sl) {
-      const e = parseFloat(entry);
-      const s = parseFloat(sl);
-      const bal = parseFloat(balance) || 1000;
-      const rsk = parseFloat(riskPct) || 1.0;
-      const maxRiskUsd = (bal * rsk) / 100;
-
-      if (!isNaN(e) && !isNaN(s) && Math.abs(e - s) > 0.05) {
-        const diff = Math.abs(e - s);
-        // XAUUSD: 1.00 price move ~ $1 per 0.01 lot -> $100 per 1.00 lot
-        const rawLot = maxRiskUsd / (diff * 100);
-        const capped = Math.min(2.0, Math.max(0.01, Math.round(rawLot * 100) / 100));
-        const warn = rawLot > 2.0 ? " (Capped @ 2.00 — High Risk!)" : "";
-        return {
-          lotText: `${capped.toFixed(2)} Lot${warn}`,
-          riskText: `Max Risk: $${maxRiskUsd.toFixed(2)} (${rsk}%) | SL Move: ${diff.toFixed(2)}`
-        };
+    function parseNumericPrice(val) {
+      if (val === null || val === undefined) return NaN;
+      const str = String(val).replace(/,/g, "");
+      const matches = str.match(/-?\d+(\.\d+)?/g);
+      if (!matches || matches.length === 0) return NaN;
+      if (matches.length >= 2 && str.includes("-")) {
+        return (parseFloat(matches[0]) + parseFloat(matches[1])) / 2;
       }
+      return parseFloat(matches[0]);
+    }
+
+    function getRiskPoints(entryVal, slVal) {
+      const entry = parseNumericPrice(entryVal);
+      const sl = parseNumericPrice(slVal);
+      if (isNaN(entry) || isNaN(sl)) return NaN;
+      const diff = Math.abs(entry - sl);
+      return diff > 0 ? diff : NaN;
+    }
+
+    function computeAccurateRR(entryVal, slVal, tpVal, bias) {
+      const entry = parseNumericPrice(entryVal);
+      const sl = parseNumericPrice(slVal);
+      const tp = parseNumericPrice(tpVal);
+      if (isNaN(entry) || isNaN(sl) || isNaN(tp)) return null;
+
+      const risk = Math.abs(entry - sl);
+      if (risk <= 0) return null;
+
+      if (bias === "bullish" && (sl >= entry || tp <= entry)) return null;
+      if (bias === "bearish" && (sl <= entry || tp >= entry)) return null;
+
+      const reward = Math.abs(tp - entry);
+      const rr = reward / risk;
+      return `1:${rr.toFixed(2)}`;
+    }
+
+    function estimateLotSize(pair, balance, riskPct, riskPoints) {
+      if (isNaN(balance) || balance <= 0 || isNaN(riskPct) || riskPct <= 0) {
+        return { riskUsd: 0, lotStr: "0.01 Lot", overRisk: false, minLotRiskUsd: 0, maxSafePts: NaN };
+      }
+      const riskUsd = balance * (riskPct / 100);
+      const p = (pair || "XAUUSD").toUpperCase();
+
+      let usdPerPointPerLot = 100;
+      if (p.includes("XAU") || p.includes("GOLD") || p.includes("BTC")) {
+        usdPerPointPerLot = 100;
+      } else if (p.includes("JPY")) {
+        usdPerPointPerLot = 1000;
+      } else {
+        usdPerPointPerLot = 100000;
+      }
+
+      if (isNaN(riskPoints) || riskPoints <= 0) {
+        return { riskUsd, lotStr: "0.01 Lot", overRisk: false, minLotRiskUsd: 0, maxSafePts: NaN };
+      }
+
+      const rawLot = riskUsd / (riskPoints * usdPerPointPerLot);
+      const minLotRiskUsd = riskPoints * usdPerPointPerLot * 0.01;
+      const maxSafePts = riskUsd / (usdPerPointPerLot * 0.01);
+      const overRisk = minLotRiskUsd > riskUsd + 0.0001;
+
+      const clamped = Math.max(0.01, Math.min(50, Math.floor(rawLot * 100) / 100));
       return {
-        lotText: "0.01 Lot (Starter)",
-        riskText: `Max Risk: $${maxRiskUsd.toFixed(2)} (${rsk}%)`
+        riskUsd,
+        lotStr: `${clamped.toFixed(2)} Lot`,
+        overRisk,
+        minLotRiskUsd,
+        maxSafePts
       };
     }
 
-    function buildPrompt() {
-      const tf = $("timeframeSel").value;
-      const session = $("sessionSel").value;
-      const news = $("newsSel").value;
-      const refPrice = $("refPriceInput").value.trim() || "Read from chart";
-      const extra = $("extraNoteInput").value.trim() || "None";
+    function updateLotCalculator() {
+      const balance = parseFloat(document.getElementById("calcBalance").value);
+      const riskPct = parseFloat(document.getElementById("calcRiskPct").value);
+      localStorage.setItem("lin_calc_balance", String(balance || 500));
+      localStorage.setItem("lin_calc_risk", String(riskPct || 1));
 
-      return `
-You are an institutional ICT / Smart Money Concepts (SMC) XAUUSD trading analyst.
-Analyze the uploaded chart using these parameters:
-- Timeframe Setup: ${tf}
-- Session: ${session}
-- News / Volatility Guard: ${news}
-- Reference Price: ${refPrice}
-- Extra Note: ${extra}
+      const riskPoints = lastSignalData ? lastSignalData.risk_points : NaN;
+      const pair = lastSignalData ? lastSignalData.pair : "XAUUSD";
+      const calc = estimateLotSize(pair, balance, riskPct, riskPoints);
 
-STRICT ALIGNMENT RULES:
-1. For a BULLISH setup: verify Discount Zone (below 50% equilibrium of dealing range), Sell-Side Liquidity (SSL) sweep, and subsequent bullish BOS or CHoCH.
-2. For a BEARISH setup: verify Premium Zone (above 50% equilibrium of dealing range), Buy-Side Liquidity (BSL) sweep, and subsequent bearish BOS / CHoCH / market structure shift.
-3. If alignment is incomplete or session/news risk is unfavorable, output bias "NO_TRADE" and execution_mode "WAIT / NO SETUP".
-4. Include pullback limit / FVG / OB context where valid.
+      document.getElementById("calcRiskUsd").textContent = `Risk Amount: $${calc.riskUsd.toFixed(2)}`;
+      const lotEl = document.getElementById("calcLotResult");
+      const warnEl = document.getElementById("calcRiskWarning");
 
-Return ONLY valid JSON matching this exact structure:
-{
-  "pair": "XAUUSD",
-  "timeframe": "${tf}",
-  "session": "${session}",
-  "news_guard": "${news}",
-  "bias": "BULLISH | BEARISH | NO_TRADE",
-  "execution_mode": "LIMIT PULLBACK | MARKET CONFIRM | WAIT / NO SETUP",
-  "signal_title": "Short setup summary",
-  "zone_status": "DISCOUNT (<50%) | PREMIUM (>50%) | EQUILIBRIUM / UNCLEAR",
-  "entry_price": "price or range",
-  "stop_loss": "price or N/A",
-  "invalidation": "structural invalidation level/rule",
-  "tp1": "target 1 or N/A",
-  "tp2": "target 2 or N/A",
-  "tp3": "target 3 or N/A",
-  "calc_rr2": "e.g. 1:2.8 or N/A",
-  "reason": "Concise ICT/SMC rationale",
-  "alignment_check": {
-    "direction_evaluated": "BULLISH_DISCOUNT_SSL | BEARISH_PREMIUM_BSL",
-    "step_1_zone": { "passed": true, "detail": "Discount <50% or Premium >50% check" },
-    "step_2_liquidity_sweep": { "passed": true, "detail": "SSL or BSL sweep details" },
-    "step_3_structure_shift": { "passed": true, "detail": "BOS / CHoCH / shift details" },
-    "step_4_poi_pullback": { "passed": true, "detail": "FVG / OB / session & news alignment" }
-  }
-}
-`.trim();
-    }
-
-    async function callGeminiWithRetry(apiKey, promptText, base64Data, mimeType) {
-      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
-      let lastErr = null;
-
-      for (const model of models) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        for (let attempt = 0; attempt < 2; attempt++) {
-          try {
-            const res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{
-                  parts: [
-                    { text: promptText },
-                    { inline_data: { mime_type: mimeType, data: base64Data } }
-                  ]
-                }],
-                generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
-              })
-            });
-            if (!res.ok) {
-              const errBody = await res.text();
-              throw new Error(`${model} HTTP ${res.status}: ${errBody.slice(0, 160)}`);
-            }
-            const json = await res.json();
-            const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-            const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-            return JSON.parse(cleaned);
-          } catch (err) {
-            lastErr = err;
-            await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
-          }
-        }
+      if (isNaN(riskPoints)) {
+        lotEl.textContent = "0.01 Lot (Base)";
+        lotEl.classList.remove("warn");
+        warnEl.style.display = "none";
+        if (lastSignalData) lastSignalData.calc_lot = "0.01 Lot";
+        return;
       }
-      throw lastErr || new Error("Gemini analysis failed");
+
+      lotEl.textContent = calc.overRisk ? `${calc.lotStr} ⚠️` : calc.lotStr;
+      lotEl.classList.toggle("warn", calc.overRisk);
+
+      if (calc.overRisk) {
+        warnEl.style.display = "block";
+        warnEl.textContent = `⚠️ High Risk Warning: 0.01 Lot ဖြင့် SL (${riskPoints.toFixed(2)} pts) ဝင်ပါက ~$${calc.minLotRiskUsd.toFixed(2)} ရှုံးနိုင်ပြီး Risk Cap ($${calc.riskUsd.toFixed(2)}) ထက် ကျော်နေပါသည်။ 0.01 Lot အတွက် Max Safe SL မှာ ~${calc.maxSafePts.toFixed(2)} pts ဖြစ်ပါသည်။`;
+      } else {
+        warnEl.style.display = "none";
+      }
+
+      if (lastSignalData) {
+        lastSignalData.calc_lot = calc.lotStr;
+      }
     }
 
-    function renderResult(data) {
-      latestResult = data;
-      $("resultCard").style.display = "block";
-
-      const bias = String(data.bias || "NO_TRADE").toUpperCase();
-      const biasBadge = $("biasBadge");
-      biasBadge.textContent = bias;
-      biasBadge.className = "badge " + (bias === "BULLISH" ? "b-green" : bias === "BEARISH" ? "b-red" : "b-amber");
-
-      $("signalTitle").textContent = data.signal_title || "ICT/SMC Setup";
-      $("signalMeta").textContent = `${data.pair || "XAUUSD"} • ${data.timeframe || "-"} • ${data.session || "-"} • ${data.news_guard || "-"}`;
-
-      $("execModeText").textContent = data.execution_mode || "-";
-      $("zoneText").textContent = `Zone: ${data.zone_status || "-"}`;
-
-      $("levelsText").textContent =
-        `Entry: ${data.entry_price || "-"}\n` +
-        `SL:    ${data.stop_loss || "-"}\n` +
-        `TP1:   ${data.tp1 || "-"}\n` +
-        `TP2:   ${data.tp2 || "-"}\n` +
-        `TP3:   ${data.tp3 || "-"}`;
-
-      const lotInfo = calcLotEstimate(
-        $("balanceInput").value,
-        $("riskPctInput").value,
-        data.entry_price,
-        data.stop_loss
-      );
-      data.calc_lot = lotInfo.lotText;
-      $("rrLotText").textContent = `R:R: ${data.calc_rr2 || "-"} | ${lotInfo.lotText}`;
-      $("riskCapText").textContent = lotInfo.riskText;
-
-      const chk = data.alignment_check || {};
-      const steps = [
-        { label: "Step 1 • Premium/Discount Zone (50% Rule)", obj: chk.step_1_zone },
-        { label: "Step 2 • Liquidity Sweep (SSL / BSL)", obj: chk.step_2_liquidity_sweep },
-        { label: "Step 3 • Structure Shift (BOS / CHoCH)", obj: chk.step_3_structure_shift },
-        { label: "Step 4 • POI Pullback & Session/News", obj: chk.step_4_poi_pullback }
-      ];
-
-      $("alignmentStepsBox").innerHTML = steps.map((s) => {
-        const passed = Boolean(s.obj && s.obj.passed);
-        const badgeClass = passed ? "badge b-green" : "badge b-red";
-        const badgeText = passed ? "PASS" : "FAIL / WAIT";
-        const detail = (s.obj && s.obj.detail) || "Not evaluated";
-        return `
-          <div class="step-item">
-            <div class="between">
-              <strong>${s.label}</strong>
-              <span class="${badgeClass}">${badgeText}</span>
-            </div>
-            <p class="muted" style="margin-top:4px;">${detail}</p>
-          </div>
-        `;
-      }).join("");
-
-      $("jsonOutputBox").textContent = JSON.stringify(data, null, 2);
+    function isAdminActive() {
+      return localStorage.getItem("lin_admin_unlocked") === "true";
     }
 
-    function loadHistory() {
+    function getUserPoints() {
+      const raw = parseInt(localStorage.getItem(POINTS_KEY) || "0", 10);
+      return Number.isNaN(raw) || raw < 0 ? 0 : raw;
+    }
+
+    function setUserPoints(pts) {
+      const safePts = Math.max(0, parseInt(pts, 10) || 0);
+      localStorage.setItem(POINTS_KEY, String(safePts));
+      refreshAccessUI();
+    }
+
+    function hasFreeTrialAvailable() {
+      return localStorage.getItem(FREE_TRIAL_USED_KEY) !== "true";
+    }
+
+    function markFreeTrialUsed() {
+      localStorage.setItem(FREE_TRIAL_USED_KEY, "true");
+      refreshAccessUI();
+    }
+
+    function getUsedTokenSigs() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || "[]");
-      } catch {
+        return JSON.parse(localStorage.getItem(USED_TOKEN_SIGS_KEY) || "[]");
+      } catch (e) {
         return [];
       }
     }
 
-    function saveHistory(items) {
-      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(items.slice(0, 30)));
+    function markTokenSigUsed(sig) {
+      const list = getUsedTokenSigs();
+      if (!list.includes(sig)) {
+        list.push(sig);
+        localStorage.setItem(USED_TOKEN_SIGS_KEY, JSON.stringify(list));
+      }
     }
 
-    function addToHistory(data) {
-      const items = loadHistory();
-      items.unshift({
-        id: String(Date.now()),
-        time: new Date().toLocaleTimeString(),
-        pair: data.pair || "XAUUSD",
-        bias: data.bias || "NO_TRADE",
-        session: data.session || "-",
-        entry: data.entry_price || "-",
-        sl: data.stop_loss || "-",
-        tp2: data.tp2 || "-",
-        rr2: data.calc_rr2 || "-",
-        outcome: "PENDING"
-      });
-      saveHistory(items);
-      renderHistory();
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16).padStart(8, "0");
     }
 
-    window.setOutcome = function(id, outcome) {
-      const items = loadHistory();
-      const target = items.find((x) => x.id === id);
-      if (!target) return;
-      target.outcome = outcome;
-      saveHistory(items);
+    function createPointToken(label, points) {
+      const pts = Math.max(1, parseInt(points, 10) || 10);
+      const nonce = Math.random().toString(36).slice(2, 7);
+      const payload = {
+        u: (label || "MEMBER").trim().slice(0, 24),
+        pts: pts,
+        n: nonce
+      };
+      const rawJson = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(rawJson)))
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+      const sig = simpleHash(b64 + "." + TOKEN_SECRET_SALT);
+      return `LIN.${b64}.${sig}`;
+    }
+
+    function parseAndVerifyPointToken(tokenStr) {
+      if (!tokenStr || typeof tokenStr !== "string") {
+        return { valid: false, reason: "Point Token မထည့်ရသေးပါ" };
+      }
+      const parts = tokenStr.trim().split(".");
+      if (parts.length !== 3 || parts[0] !== "LIN") {
+        return { valid: false, reason: "Token ဖော်မက် မမှန်ပါ" };
+      }
+      const [, b64, sig] = parts;
+      const expectedSig = simpleHash(b64 + "." + TOKEN_SECRET_SALT);
+      if (sig !== expectedSig) {
+        return { valid: false, reason: "Token အတု (သို့) မှားယွင်းနေပါသည်" };
+      }
+      if (getUsedTokenSigs().includes(sig)) {
+        return { valid: false, reason: "ဒီ Point Token ကို အသုံးပြုပြီးသား ဖြစ်ပါသည်" };
+      }
+      try {
+        let norm = b64.replace(/-/g, "+").replace(/_/g, "/");
+        while (norm.length % 4) norm += "=";
+        const jsonStr = decodeURIComponent(escape(atob(norm)));
+        const payload = JSON.parse(jsonStr);
+        const pts = parseInt(payload.pts, 10);
+        if (!pts || pts <= 0) {
+          return { valid: false, reason: "Point ပမာဏ မမှန်ပါ" };
+        }
+        return {
+          valid: true,
+          sig: sig,
+          user: payload.u || "Member",
+          points: pts
+        };
+      } catch (e) {
+        return { valid: false, reason: "Token ဖတ်မရပါ" };
+      }
+    }
+
+    async function syncPointsFromBackend() {
+      if (!hasBackendUrl()) return;
+      try {
+        const res = await fetch(`${BACKEND_API_URL.replace(/\/$/, "")}/api/status`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: getEffectiveUserId() })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        backendSynced = true;
+        localStorage.setItem(POINTS_KEY, String(Number(data.points || 0)));
+        localStorage.setItem(FREE_TRIAL_USED_KEY, data.free_trial_available ? "false" : "true");
+        refreshAccessUI();
+      } catch (e) {
+        backendSynced = false;
+      }
+    }
+
+    function canRunAnalysis() {
+      if (isAdminActive()) return true;
+      if (getUserPoints() >= 1) return true;
+      if (hasFreeTrialAvailable()) return true;
+      return false;
+    }
+
+    function refreshAccessUI() {
+      const el = document.getElementById("accessStatusText");
+      const actionBtn = document.getElementById("accessActionBtn");
+      const analyzeBtn = document.getElementById("analyzeBtn");
+
+      if (isAdminActive()) {
+        el.innerHTML = `<span class="badge-admin">👑 Admin Unlimited</span> • 1 Analysis = 1 Point (Unlimited)`;
+        actionBtn.textContent = "Admin Panel";
+        actionBtn.onclick = openAdminModal;
+        analyzeBtn.textContent = "✨ Analyze Chart (1 Point)";
+        updateAnalyzeButtonState();
+        return;
+      }
+
+      actionBtn.textContent = "Add Points";
+      actionBtn.onclick = openTokenModal;
+
+      const pts = getUserPoints();
+      const freeLeft = hasFreeTrialAvailable();
+      const syncTag = backendSynced ? " • DB Sync" : "";
+
+      if (pts > 0) {
+        const warn = pts <= 2 ? " • ⚠️ Point နည်းနေပါပြီ" : "";
+        el.innerHTML = `<span class="badge-ok">💎 ${pts} Points</span> • 1 Analysis = 1 Point${warn}${syncTag}`;
+        analyzeBtn.textContent = "✨ Analyze Chart (1 Point)";
+      } else if (freeLeft) {
+        el.innerHTML = `<span class="badge-ok">🎁 Free Trial (1 Left)</span> • ပထမဆုံး 1 ကြိမ် အခမဲ့ စမ်းသုံးနိုင်သည်${syncTag}`;
+        analyzeBtn.textContent = "🎁 Analyze Chart (Free Trial)";
+      } else {
+        el.innerHTML = `<span class="badge-err">🔒 0 Points</span> • Point ဝယ်ရန် <strong>${escapeHtml(CONTACT_LABEL)}</strong>${syncTag}`;
+        analyzeBtn.textContent = "🔒 Out of Points (Buy Points)";
+      }
+
+      updateAnalyzeButtonState();
+    }
+
+    function updateAnalyzeButtonState() {
+      document.getElementById("analyzeBtn").disabled = !(canRunAnalysis() && Boolean(base64Image));
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      document.body.classList.toggle("dark", isDark);
+      document.getElementById("themeBtn").textContent = isDark ? "☀️ Light" : "🌙 Dark";
+      localStorage.setItem("lin_theme", isDark ? "dark" : "light");
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.contains("dark");
+      applyTheme(isDark ? "light" : "dark");
+    }
+
+    function setMode(mode) {
+      executionMode = mode;
+      document.getElementById("tabBoth").classList.toggle("active", mode === "auto");
+      document.getElementById("tabLimit").classList.toggle("active", mode === "limit");
+      document.getElementById("tabInstant").classList.toggle("active", mode === "market");
+    }
+
+    window.onload = async () => {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      }
+
+      const savedTheme = localStorage.getItem("lin_theme") || "dark";
+      applyTheme(savedTheme);
+
+      document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
+      document.getElementById("noteInput").value = localStorage.getItem("user_chart_note") || "";
+      document.getElementById("calcBalance").value = localStorage.getItem("lin_calc_balance") || "500";
+      document.getElementById("calcRiskPct").value = localStorage.getItem("lin_calc_risk") || "1";
+
+      await syncPointsFromBackend();
+
+      const params = new URLSearchParams(window.location.search);
+      const queryToken = params.get("token");
+      if (queryToken) {
+        const res = parseAndVerifyPointToken(queryToken.trim());
+        if (res.valid) {
+          markTokenSigUsed(res.sig);
+          setUserPoints(getUserPoints() + res.points);
+        }
+      }
+
+      refreshAccessUI();
       renderHistory();
+      updateLotCalculator();
     };
 
-    function renderHistory() {
-      const items = loadHistory();
-      let win = 0, loss = 0, other = 0;
-      for (const it of items) {
-        if (it.outcome === "WIN") win++;
-        else if (it.outcome === "LOSS") loss++;
-        else other++;
+    function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
+    function openTokenModal() {
+      document.getElementById("userTokenInput").value = "";
+      document.getElementById("tokenModal").classList.add("open");
+    }
+    function openAdminModal() {
+      document.getElementById("adminPassInput").value = "";
+      if (isAdminActive()) {
+        document.getElementById("adminAuthBox").style.display = "none";
+        document.getElementById("adminPanelBox").style.display = "block";
+      } else {
+        document.getElementById("adminAuthBox").style.display = "block";
+        document.getElementById("adminPanelBox").style.display = "none";
       }
-      $("winCount").textContent = String(win);
-      $("lossCount").textContent = String(loss);
-      $("otherCount").textContent = String(other);
+      document.getElementById("adminModal").classList.add("open");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-      if (!items.length) {
-        $("historyList").innerHTML = '<p class="muted">No signals analyzed yet.</p>';
+    function saveSettings() {
+      localStorage.setItem("gemini_api_key", document.getElementById("apiKeyInput").value.trim());
+      localStorage.setItem("user_chart_note", document.getElementById("noteInput").value.trim());
+      closeModal("settingsModal");
+    }
+
+    async function activateUserToken() {
+      const tok = document.getElementById("userTokenInput").value.trim();
+      const check = parseAndVerifyPointToken(tok);
+      if (!check.valid) {
+        alert(`Token မအောင်မြင်ပါ: ${check.reason}\nPoint ဝယ်ယူရန် ဆက်သွယ်ရန် — ${CONTACT_LABEL}`);
         return;
       }
 
-      $("historyList").innerHTML = items.map((it) => {
-        const tagClass =
-          it.outcome === "WIN" ? "badge b-green" :
-          it.outcome === "LOSS" ? "badge b-red" : "badge b-amber";
-        return `
-          <div class="history-item">
-            <div class="between">
-              <div>
-                <strong>${it.pair} • ${it.bias}</strong>
-                <span class="muted">(${it.session} • ${it.time})</span>
-              </div>
-              <span class="${tagClass}">${it.outcome}</span>
+      if (hasBackendUrl()) {
+        try {
+          const res = await fetch(`${BACKEND_API_URL.replace(/\/$/, "")}/api/redeem`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: getEffectiveUserId(), token: tok })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            alert(data.detail || "Backend redeem failed");
+            return;
+          }
+          backendSynced = true;
+          localStorage.setItem(POINTS_KEY, String(Number(data.points || 0)));
+          localStorage.setItem(FREE_TRIAL_USED_KEY, data.free_trial_available ? "false" : "true");
+          refreshAccessUI();
+          closeModal("tokenModal");
+          alert(`+${data.added_points} Points ထည့်သွင်းပြီးပါပြီ (လက်ကျန်: ${data.points} Points)`);
+          return;
+        } catch (e) {
+          console.warn("Backend redeem fallback to local:", e);
+        }
+      }
+
+      markTokenSigUsed(check.sig);
+      const nextPts = getUserPoints() + check.points;
+      setUserPoints(nextPts);
+      closeModal("tokenModal");
+      alert(`+${check.points} Points ထည့်သွင်းပြီးပါပြီ (လက်ကျန်: ${nextPts} Points)`);
+    }
+
+    function unlockAdmin() {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass !== ADMIN_PASSCODE) {
+        alert("Admin Passcode မှားယွင်းနေပါသည်");
+        return;
+      }
+      localStorage.setItem("lin_admin_unlocked", "true");
+      document.getElementById("adminAuthBox").style.display = "none";
+      document.getElementById("adminPanelBox").style.display = "block";
+      refreshAccessUI();
+    }
+
+    function lockAdmin() {
+      localStorage.removeItem("lin_admin_unlocked");
+      document.getElementById("adminAuthBox").style.display = "block";
+      document.getElementById("adminPanelBox").style.display = "none";
+      refreshAccessUI();
+    }
+
+    function toggleCustomPointsInput() {
+      const sel = document.getElementById("genPoints");
+      const customInp = document.getElementById("genCustomPoints");
+      if (!sel || !customInp) return;
+      customInp.style.display = sel.value === "custom" ? "block" : "none";
+      if (sel.value === "custom") customInp.focus();
+    }
+
+    function getSelectedAdminPoints() {
+      const selVal = document.getElementById("genPoints").value;
+      if (selVal === "custom") {
+        const raw = parseInt(document.getElementById("genCustomPoints").value, 10);
+        return Number.isNaN(raw) || raw < 1 ? null : raw;
+      }
+      const parsed = parseInt(selVal, 10);
+      return Number.isNaN(parsed) || parsed < 1 ? null : parsed;
+    }
+
+    function generatePointToken() {
+      const label = document.getElementById("genUserLabel").value.trim() || "Member";
+      const pts = getSelectedAdminPoints();
+      if (!pts) {
+        alert("ကျေးဇူးပြု၍ 1 ထက်ကြီးသော Point ဂဏန်း မှန်မှန်ကန်ကန် ထည့်ပါ။");
+        return;
+      }
+      const token = createPointToken(label, pts);
+      lastGeneratedToken = token;
+      document.getElementById("generatedTokenBox").textContent = `${token}  (User: ${label} | +${pts} Points)`;
+    }
+
+    function copyGeneratedToken() {
+      if (!lastGeneratedToken) return;
+      navigator.clipboard.writeText(lastGeneratedToken);
+      alert("Point Token Copy ကူးပြီးပါပြီ");
+    }
+
+    function setPreviewDataUrl(dataUrl, mime) {
+      imageMime = mime || "image/jpeg";
+      base64Image = dataUrl.split(",")[1];
+      const img = document.getElementById("chartImg");
+      img.src = dataUrl;
+      img.style.display = "block";
+      document.getElementById("placeholderText").style.display = "none";
+      document.getElementById("statusCaption").textContent = "Chart ready for analysis";
+      updateAnalyzeButtonState();
+    }
+
+    function handleFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => setPreviewDataUrl(reader.result, file.type);
+      reader.readAsDataURL(file);
+    }
+
+    async function pasteFromClipboard() {
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        alert("ဒီ Browser မှာ Clipboard Paste ခွင့်မပြုထားပါ၊ Gallery မှ ရွေးပေးပါ။");
+        return;
+      }
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imgType = item.types.find((t) => t.startsWith("image/"));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            const reader = new FileReader();
+            reader.onload = () => setPreviewDataUrl(reader.result, imgType);
+            reader.readAsDataURL(blob);
+            return;
+          }
+        }
+        alert("Clipboard ထဲမှာ ပုံမရှိပါ။");
+      } catch (err) {
+        alert("Clipboard ဖတ်မရပါ: " + err.message);
+      }
+    }
+
+    document.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const it of items) {
+        if (it.type && it.type.startsWith("image/")) {
+          const file = it.getAsFile();
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = () => setPreviewDataUrl(reader.result, file.type);
+            reader.readAsDataURL(file);
+          }
+          break;
+        }
+      }
+    });
+
+    function clearImage() {
+      base64Image = null;
+      document.getElementById("chartImg").style.display = "none";
+      document.getElementById("placeholderText").style.display = "block";
+      document.getElementById("statusCaption").textContent = "Upload, capture, or paste chart to get started";
+      updateAnalyzeButtonState();
+    }
+
+    function copyText(el) {
+      if (!el) return;
+      const txt = el.textContent.trim();
+      if (!txt || txt === "-") return;
+      navigator.clipboard.writeText(txt);
+      el.textContent = "Copied! ✓";
+      setTimeout(() => (el.textContent = txt), 900);
+    }
+
+    function copyShortSignal() {
+      if (!lastSignalData) return;
+      const d = lastSignalData;
+      const msg = [
+        `📊 ${d.pair || "XAUUSD"} (${d.timeframe || "-"}) | ${d.execution_mode || "NO TRADE"}`,
+        `🎯 Entry: ${d.entry_price || "-"} | 🛑 SL: ${d.stop_loss || "-"}`,
+        `✅ TP1: ${d.tp1 || "-"} | TP2: ${d.tp2 || "-"} | TP3: ${d.tp3 || "-"}`,
+        `⚖️ R:R: ${d.calc_rr2 || "-"} | 🧮 ${d.calc_lot || "0.01 Lot"}`,
+        `✨ Lin Technology < Admin Lin >`
+      ].join("\n");
+      navigator.clipboard.writeText(msg);
+      alert("Short Signal Copy ကူးပြီးပါပြီ ✓");
+    }
+
+    function copyFullSignal() {
+      if (!lastSignalData) return;
+      const d = lastSignalData;
+      const msg = [
+        `📊 ${d.pair || "XAUUSD"} (${d.timeframe || "-"}) • ${d.session || "Session"}`,
+        `📡 ${d.execution_mode || "-"} — ${d.signal_title || "-"}`,
+        `🎯 Entry: ${d.entry_price || "-"}`,
+        `🛑 SL: ${d.stop_loss || "-"}`,
+        `⚠️ Invalidation: ${d.invalidation || "-"}`,
+        `✅ TP1: ${d.tp1 || "-"}`,
+        `✅ TP2: ${d.tp2 || "-"}`,
+        `✅ TP3: ${d.tp3 || "-"}`,
+        `⚖️ R:R (TP2): ${d.calc_rr2 || "-"} | 🧮 Est. Lot: ${d.calc_lot || "0.01 Lot"}`,
+        `📝 ${d.reason || "-"}`,
+        `✨ Lin Technology < Admin Lin >`
+      ].join("\n");
+      navigator.clipboard.writeText(msg);
+      alert("Full Signal Copy ကူးပြီးပါပြီ ✓");
+    }
+
+    function sendSignalToBot(target) {
+      if (!lastSignalData) {
+        alert("အရင် Chart ကို Analyze လုပ်ပေးပါ။");
+        return;
+      }
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (!tg || typeof tg.sendData !== "function") {
+        alert("Telegram Mini App (Keyboard Button) ထဲမှ ဖွင့်ထားမှ Bot ဆီ တိုက်ရိုက်ပို့နိုင်ပါမည်။");
+        return;
+      }
+      tg.sendData(JSON.stringify({
+        action: "publish_signal",
+        target: target,
+        signal: lastSignalData
+      }));
+    }
+
+    function saveSignalToHistory(data) {
+      try {
+        const prev = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        const entry = {
+          ...data,
+          uid: String(Date.now()),
+          outcome: "PENDING",
+          saved_at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+        const next = [entry, ...prev].slice(0, 15);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+        renderHistory();
+      } catch (e) {}
+    }
+
+    function setHistoryOutcome(index, outcome, event) {
+      if (event) event.stopPropagation();
+      try {
+        const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        if (!list[index]) return;
+        list[index].outcome = list[index].outcome === outcome ? "PENDING" : outcome;
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+        renderHistory();
+      } catch (e) {}
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("historyList");
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      } catch (e) {}
+
+      let winCount = 0;
+      let lossCount = 0;
+      let otherCount = 0;
+      list.forEach((it) => {
+        const out = (it.outcome || "PENDING").toUpperCase();
+        if (out === "WIN") winCount++;
+        else if (out === "LOSS") lossCount++;
+        else if (out === "BE" || out === "SKIP") otherCount++;
+      });
+
+      document.getElementById("wlWinBadge").textContent = `W: ${winCount}`;
+      document.getElementById("wlLossBadge").textContent = `L: ${lossCount}`;
+      document.getElementById("wlOtherBadge").textContent = `BE/S: ${otherCount}`;
+
+      if (!list.length) {
+        box.innerHTML = `<div class="placeholder-text" style="padding:10px 0;">No signal history yet.</div>`;
+        return;
+      }
+
+      box.innerHTML = "";
+      list.forEach((item, idx) => {
+        const out = (item.outcome || "PENDING").toUpperCase();
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.onclick = () => applySignalToUI(item, false);
+        div.innerHTML = `
+          <div class="history-top">
+            <div>
+              <div style="font-size:12.5px; font-weight:800;">${escapeHtml(item.pair || "XAUUSD")} • ${escapeHtml(item.execution_mode || "-")}</div>
+              <div style="font-size:11px; color:var(--muted);">Entry: ${escapeHtml(item.entry_price || "-")} • R:R ${escapeHtml(item.calc_rr2 || "-")}</div>
             </div>
-            <div class="muted" style="margin-top:4px;">
-              Entry: ${it.entry} | SL: ${it.sl} | TP2: ${it.tp2} | R:R: ${it.rr2}
-            </div>
-            <div class="row" style="margin-top:8px;">
-              <button class="success" style="padding:4px 8px; font-size:11px;" onclick="setOutcome('${it.id}','WIN')">WIN</button>
-              <button class="danger" style="padding:4px 8px; font-size:11px;" onclick="setOutcome('${it.id}','LOSS')">LOSS</button>
-              <button style="padding:4px 8px; font-size:11px;" onclick="setOutcome('${it.id}','BE')">BE</button>
-              <button style="padding:4px 8px; font-size:11px;" onclick="setOutcome('${it.id}','SKIPPED')">SKIPPED</button>
-            </div>
+            <div style="text-align:right; font-size:11px; color:var(--muted);">${escapeHtml(item.saved_at || `#${idx + 1}`)}</div>
+          </div>
+          <div class="outcome-actions">
+            <button type="button" class="outcome-btn ${out === "WIN" ? "active-win" : ""}" onclick="setHistoryOutcome(${idx}, 'WIN', event)">✅ WIN</button>
+            <button type="button" class="outcome-btn ${out === "LOSS" ? "active-loss" : ""}" onclick="setHistoryOutcome(${idx}, 'LOSS', event)">❌ LOSS</button>
+            <button type="button" class="outcome-btn ${out === "BE" ? "active-be" : ""}" onclick="setHistoryOutcome(${idx}, 'BE', event)">➖ BE</button>
+            <button type="button" class="outcome-btn ${out === "SKIP" ? "active-skip" : ""}" onclick="setHistoryOutcome(${idx}, 'SKIP', event)">⏭️ SKIP</button>
           </div>
         `;
-      }).join("");
-    }
-
-    function publishToChannel(target) {
-      if (!latestResult) return;
-      const payload = JSON.stringify({
-        action: "publish_signal",
-        target,
-        signal: latestResult
+        box.appendChild(div);
       });
-      if (tg && typeof tg.sendData === "function") {
-        tg.sendData(payload);
-      } else {
-        alert(`Preview (${target.toUpperCase()}):\n` + JSON.stringify(latestResult, null, 2));
+    }
+
+    function applySignalToUI(data, shouldSave = true) {
+      const bias = (data.bias || "neutral").toLowerCase();
+      const rr1 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp1, bias) || "-";
+      const rr2 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp2, bias) || "-";
+      const rr3 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp3, bias) || "-";
+      const riskPts = getRiskPoints(data.entry_price, data.stop_loss);
+
+      data.calc_rr2 = rr2;
+      data.risk_points = riskPts;
+      lastSignalData = data;
+
+      document.getElementById("resPair").textContent = (data.pair || "XAUUSD").toUpperCase();
+      document.getElementById("resTimeframe").textContent = data.timeframe || "-";
+      document.getElementById("resConfidence").textContent = `Confidence: ${data.confidence || "Medium"}`;
+      document.getElementById("resSession").textContent = `🕒 Session: ${data.session || "Standard"}`;
+      document.getElementById("resRange").textContent = `📍 Zone: ${data.dealing_range || "-"}`;
+      document.getElementById("resInvalidation").textContent = `⚠️ Inv: ${data.invalidation || data.stop_loss || "-"}`;
+
+      document.getElementById("resSignal").textContent = data.signal_title || "No Clear Setup";
+      document.getElementById("resOrderType").textContent = (data.execution_mode || "NO TRADE").toUpperCase();
+      document.getElementById("resEntry").textContent = data.entry_price || "-";
+      document.getElementById("resSL").textContent = data.stop_loss || "-";
+      document.getElementById("resRR").textContent = rr2;
+      document.getElementById("resRiskDist").textContent = isNaN(riskPts) ? "-" : `${riskPts.toFixed(2)} pts`;
+
+      document.getElementById("resTP1").textContent = data.tp1 || "-";
+      document.getElementById("resRR1").textContent = `R:R ${rr1}`;
+      document.getElementById("resTP2").textContent = data.tp2 || "-";
+      document.getElementById("resRR2").textContent = `R:R ${rr2}`;
+      document.getElementById("resTP3").textContent = data.tp3 || "-";
+      document.getElementById("resRR3").textContent = `R:R ${rr3}`;
+
+      document.getElementById("resReason").textContent = data.reason || "-";
+
+      const tagsBox = document.getElementById("confluenceTags");
+      tagsBox.innerHTML = "";
+      if (Array.isArray(data.confluences)) {
+        data.confluences.forEach((tag) => {
+          const span = document.createElement("span");
+          span.className = "c-tag";
+          span.textContent = "✓ " + tag;
+          tagsBox.appendChild(span);
+        });
+      }
+
+      const banner = document.getElementById("signalBanner");
+      banner.className = "signal-banner " + (bias === "bullish" ? "bullish" : bias === "bearish" ? "bearish" : "neutral");
+
+      updateLotCalculator();
+      document.getElementById("resultCard").style.display = "block";
+
+      if (shouldSave) {
+        saveSignalToHistory(data);
       }
     }
 
-    $("themeBtn").addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem(STORAGE_KEYS.theme, next);
-    });
-
-    $("openSettingsBtn").addEventListener("click", () => {
-      $("apiKeyInput").value = localStorage.getItem(STORAGE_KEYS.apiKey) || "";
-      $("userIdInput").value = getUserId();
-      $("modalMsg").textContent = "";
-      $("settingsModal").classList.add("open");
-    });
-
-    $("closeSettingsBtn").addEventListener("click", () => {
-      $("settingsModal").classList.remove("open");
-    });
-
-    $("saveSettingsBtn").addEventListener("click", () => {
-      localStorage.setItem(STORAGE_KEYS.apiKey, $("apiKeyInput").value.trim());
-      localStorage.setItem(STORAGE_KEYS.userId, $("userIdInput").value.trim() || "tg_guest");
-      $("modalMsg").textContent = "Saved!";
-      renderQuotaBadges();
-    });
-
-    $("redeemBtn").addEventListener("click", () => {
-      try {
-        const parsed = verifyAndParseToken($("redeemTokenInput").value);
-        setPoints(getPoints() + parsed.pts);
-        $("redeemTokenInput").value = "";
-        $("modalMsg").textContent = `+${parsed.pts} Points added!`;
-      } catch (err) {
-        $("modalMsg").textContent = err.message;
+    function getModeInstruction() {
+      if (executionMode === "limit") {
+        return "MODE: PULLBACK LIMIT ORDER ONLY. Identify the dominant directional bias (BOS/CHoCH) and ALWAYS locate the best unmitigated Discount/Premium FVG, IFVG, Breaker Block, or Order Block for a pending Buy Limit or Sell Limit pullback entry—even if price has just completed an expansion move. Only return 'No Trade' if the market is completely sideways with zero directional structure.";
       }
-    });
-
-    $("chartFileInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      selectedImageMime = file.type || "image/jpeg";
-      const reader = new FileReader();
-      reader.onload = () => {
-        const resultStr = String(reader.result || "");
-        selectedImageBase64 = resultStr.split(",")[1] || "";
-        const img = $("previewImg");
-        img.src = resultStr;
-        img.style.display = "block";
-      };
-      reader.readAsDataURL(file);
-    });
-
-    $("analyzeBtn").addEventListener("click", async () => {
-      const apiKey = (localStorage.getItem(STORAGE_KEYS.apiKey) || "").trim();
-      if (!apiKey) {
-        alert("⚙️ API & Token ထဲမှာ Gemini API Key အရင်ထည့်ပါ။");
-        return;
+      if (executionMode === "market") {
+        return "MODE: INSTANT MARKET EXECUTION ONLY. Evaluate whether an Instant Buy or Instant Sell is valid RIGHT NOW at current price based on confirmed POI reaction + displacement + >= 1:1.2 R:R to TP1; otherwise return 'No Trade'.";
       }
-      if (!selectedImageBase64) {
-        alert("Chart screenshot ပုံ အရင်တင်ပါ။");
-        return;
-      }
+      return "MODE: AUTO BEST SETUP (PULLBACK LIMIT PRIORITY). If current price is inside a confirmed POI with rejection/displacement, output Instant Buy/Sell. If price has already expanded away from the POI, locate the newly formed Discount/Premium FVG or Order Block and output a Pullback Buy Limit or Sell Limit setup rather than No Trade.";
+    }
 
-      const pts = getPoints();
-      const trial = isTrialAvailable();
-      if (pts < 1 && !trial) {
-        alert("Point ကုန်သွားပါပြီ။ /buypoints ဖြင့် Point ထပ်ဖြည့်ပါ။");
-        return;
-      }
+    async function callGeminiWithRetry(apiKey, payload) {
+      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+      let lastError = null;
 
-      $("analyzeBtn").disabled = true;
-      $("statusText").textContent = "Analyzing chart with ICT/SMC rules...";
+      for (const modelName of models) {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            }
+          );
 
-      try {
-        const result = await callGeminiWithRetry(apiKey, buildPrompt(), selectedImageBase64, selectedImageMime);
-        if (pts >= 1) {
-          setPoints(pts - 1);
-        } else if (trial) {
-          consumeTrial();
+          const json = await res.json();
+          if (res.ok) {
+            return json;
+          }
+
+          const errMsg = json.error?.message || "API request failed";
+          lastError = new Error(errMsg);
+
+          const isOverloaded =
+            res.status === 503 ||
+            res.status === 429 ||
+            /high demand|overloaded|unavailable|try again/i.test(errMsg);
+
+          if (!isOverloaded) {
+            throw lastError;
+          }
+
+          if (attempt < 2) {
+            await new Promise((r) => setTimeout(r, 1500));
+          }
         }
-        renderResult(result);
-        addToHistory(result);
-        $("statusText").textContent = "Analysis completed.";
-      } catch (err) {
-        $("statusText").textContent = `Error: ${err.message}`;
-      } finally {
-        $("analyzeBtn").disabled = false;
       }
-    });
 
-    $("toggleJsonBtn").addEventListener("click", () => {
-      const box = $("jsonOutputBox");
-      box.style.display = box.style.display === "none" ? "block" : "none";
-    });
+      throw lastError || new Error("Model is currently busy. Please try again.");
+    }
 
-    $("sendVipBtn").addEventListener("click", () => publishToChannel("vip"));
-    $("sendFreeBtn").addEventListener("click", () => publishToChannel("free"));
+    async function analyzeChart() {
+      if (!canRunAnalysis()) {
+        alert(`Point လက်ကျန် မရှိတော့ပါ (Free Trial 1 ကြိမ်လည်း အသုံးပြုပြီးပါပြီ)။\nPoint ဝယ်ယူရန် ဆက်သွယ်ရန် — ${CONTACT_LABEL}`);
+        openTokenModal();
+        return;
+      }
 
-    initTheme();
-    getUserId();
-    renderQuotaBadges();
-    renderHistory();
+      const apiKey = localStorage.getItem("gemini_api_key");
+      if (!apiKey) {
+        openSettings();
+        return;
+      }
+      if (!base64Image) return;
+
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Analyzing Pullback & Structure...";
+
+      const userNote = localStorage.getItem("user_chart_note") || "";
+      const promptText = `${getModeInstruction()}\n${userNote ? "Additional user note: " + userNote : ""}`;
+
+      try {
+        const json = await callGeminiWithRetry(apiKey, {
+          systemInstruction: { parts: [{ text: BASE_SYSTEM_PROMPT }] },
+          contents: [{
+            parts: [
+              { text: promptText },
+              { inlineData: { mimeType: imageMime, data: base64Image } }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            temperature: 0.15
+          }
+        });
+
+        const raw = json.candidates[0].content.parts[0].text;
+        const data = JSON.parse(raw);
+
+        if (!isAdminActive()) {
+          let consumedOnServer = false;
+          if (hasBackendUrl()) {
+            try {
+              const cRes = await fetch(`${BACKEND_API_URL.replace(/\/$/, "")}/api/consume`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: getEffectiveUserId() })
+              });
+              if (cRes.ok) {
+                const cData = await cRes.json();
+                backendSynced = true;
+                localStorage.setItem(POINTS_KEY, String(Number(cData.points || 0)));
+                localStorage.setItem(FREE_TRIAL_USED_KEY, cData.free_trial_available ? "false" : "true");
+                consumedOnServer = true;
+              }
+            } catch (e) {
+              consumedOnServer = false;
+            }
+          }
+
+          if (!consumedOnServer) {
+            if (getUserPoints() > 0) {
+              setUserPoints(getUserPoints() - 1);
+            } else if (hasFreeTrialAvailable()) {
+              markFreeTrialUsed();
+            }
+          }
+        }
+
+        applySignalToUI(data, true);
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        refreshAccessUI();
+        btn.disabled = !(canRunAnalysis() && Boolean(base64Image));
+      }
+    }
   </script>
 </body>
 </html>
