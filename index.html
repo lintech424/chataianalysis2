@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Lin Chart AI • ICT/SMC Analyzer</title>
+  <title>Lin Chart AI • ICT/SMC Pro Analyzer</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -17,6 +17,8 @@
       --border: #e5e7eb;
       --primary: #10b981;
       --primary-dark: #059669;
+      --blue: #2563eb;
+      --gold: #f59e0b;
       --danger: #ef4444;
       --pill-bg: #f1f5f9;
       --bull-bg: #dcfce7;
@@ -37,6 +39,8 @@
       --border: #263248;
       --primary: #10b981;
       --primary-dark: #059669;
+      --blue: #60a5fa;
+      --gold: #fbbf24;
       --danger: #f87171;
       --pill-bg: #1e293b;
       --bull-bg: rgba(16, 185, 129, 0.16);
@@ -64,10 +68,10 @@
 
     .app-shell {
       width: 100%;
-      max-width: 450px;
+      max-width: 460px;
       min-height: 100vh;
       background: var(--bg);
-      padding: 16px 16px 90px;
+      padding: 16px 16px 92px;
     }
 
     .topbar {
@@ -87,6 +91,7 @@
     .top-actions {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .icon-btn {
@@ -114,6 +119,7 @@
       box-shadow: var(--shadow);
     }
 
+    .badge-admin { color: var(--gold); font-weight: 700; }
     .badge-ok { color: var(--primary); font-weight: 700; }
     .badge-err { color: var(--danger); font-weight: 700; }
 
@@ -143,7 +149,7 @@
       color: var(--muted);
       padding: 8px 6px;
       border-radius: 9px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -222,42 +228,141 @@
     .btn-analyze:active { background: var(--primary-dark); }
     .btn-analyze:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .result-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin-bottom: 10px;
     }
 
-    .result-group { margin-bottom: 12px; }
-    .result-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    .result-value { font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .pair-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .conf-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+    }
 
     .signal-banner {
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin: 10px 0 14px;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin: 8px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .signal-banner.bullish { background: var(--bull-bg); color: var(--bull-text); }
     .signal-banner.bearish { background: var(--bear-bg); color: var(--bear-text); }
     .signal-banner.neutral { background: var(--neutral-bg); color: var(--neutral-text); }
-    .signal-banner .result-label { color: inherit; opacity: 0.85; }
-    .signal-banner .result-value { color: inherit; font-size: 15.5px; }
 
-    .copy-pill {
-      display: inline-block;
-      background: var(--pill-bg);
-      border: 1px solid var(--border);
+    .exec-chip {
+      font-size: 11.5px;
+      font-weight: 800;
       padding: 5px 10px;
-      border-radius: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.14);
+      color: inherit;
+      white-space: nowrap;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
       font-size: 13.5px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       cursor: pointer;
     }
 
+    .tp-stack {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tp-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      cursor: pointer;
+    }
+
+    .tp-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .tp-price {
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .tp-rr {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .confluence-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .c-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .reason-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+
     .reason-text {
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.55;
       color: var(--text);
       margin: 0;
@@ -323,31 +428,31 @@
 <body>
   <div class="app-shell">
     <div class="topbar">
-      <h1>Chart AI Analysis</h1>
+      <h1>Chart AI Pro</h1>
       <div class="top-actions">
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
-        <button class="icon-btn" onclick="openTokenModal()">🎟️ Token</button>
-        <button class="icon-btn" onclick="openAdminModal()">🔐 Admin</button>
+        <button class="icon-btn" id="tokenBtn" onclick="openTokenModal()">🎟️ Token</button>
+        <button class="icon-btn" onclick="openAdminModal()">👑 Admin</button>
         <button class="icon-btn" onclick="openSettings()">⚙️ API</button>
       </div>
     </div>
 
     <div class="access-bar">
       <div id="accessStatusText">Checking access...</div>
-      <button class="icon-btn" style="padding:4px 8px;" onclick="openTokenModal()">Enter Token</button>
+      <button class="icon-btn" id="accessActionBtn" style="padding:4px 8px;" onclick="openTokenModal()">Enter Token</button>
     </div>
 
     <div class="card">
       <div class="mode-tabs">
-        <button class="mode-tab active" id="tabBoth" onclick="setMode('auto')">Auto (Limit + Market)</button>
-        <button class="mode-tab" id="tabLimit" onclick="setMode('limit')">Limit Only</button>
+        <button class="mode-tab active" id="tabBoth" onclick="setMode('auto')">Auto (Best Setup)</button>
+        <button class="mode-tab" id="tabLimit" onclick="setMode('limit')">Limit Order</button>
         <button class="mode-tab" id="tabInstant" onclick="setMode('market')">Instant Buy/Sell</button>
       </div>
 
       <div class="preview-box" id="previewBox">
         <div class="placeholder-text" id="placeholderText">
           📊 Chart ပုံကို ဖုန်းကင်မရာဖြင့် ရိုက်ပါ သို့မဟုတ် Gallery မှ ရွေးပါ<br />
-          <small>1H/4H Bias + 15m/5m Entry Setup</small>
+          <small>ICT/SMC • Liquidity + FVG/OB + TP1/TP2/TP3</small>
         </div>
         <img id="chartImg" style="display:none;" alt="Chart preview" />
       </div>
@@ -369,52 +474,68 @@
     </div>
 
     <div class="card" id="resultCard" style="display:none;">
-      <div class="result-grid">
-        <div class="result-group" style="margin-bottom:0;">
-          <div class="result-label">Pair</div>
-          <div class="result-value" id="resPair">XAUUSD</div>
+      <div class="result-header">
+        <div>
+          <span class="pair-title" id="resPair">XAUUSD</span>
+          <span style="font-size:12px; color:var(--muted); margin-left:6px;" id="resTimeframe">1H / 15m</span>
         </div>
-        <div class="result-group" style="margin-bottom:0;">
-          <div class="result-label">Timeframe</div>
-          <div class="result-value" id="resTimeframe">1H / 15m</div>
-        </div>
+        <span class="conf-badge" id="resConfidence">Confidence: High</span>
       </div>
 
       <div class="signal-banner bullish" id="signalBanner">
-        <div class="result-label">Signal &amp; Execution Type</div>
-        <div class="result-value" id="resSignal">Bullish Trend (Buy Limit)</div>
-      </div>
-
-      <div class="result-grid">
-        <div class="result-group">
-          <div class="result-label">Order Type</div>
-          <div class="result-value" id="resOrderType">-</div>
+        <div>
+          <div style="font-size:11px; opacity:0.85; font-weight:700;">SIGNAL DIRECTION</div>
+          <div style="font-size:15.5px; font-weight:800;" id="resSignal">Bullish Setup</div>
         </div>
-        <div class="result-group">
-          <div class="result-label">Risk : Reward</div>
-          <div class="result-value" id="resRR">-</div>
+        <div class="exec-chip" id="resOrderType">BUY LIMIT</div>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric-box" onclick="copyText(this.querySelector('.metric-value'))">
+          <div class="metric-label">🎯 Entry Price / Zone</div>
+          <div class="metric-value" id="resEntry">-</div>
+        </div>
+        <div class="metric-box" onclick="copyText(this.querySelector('.metric-value'))">
+          <div class="metric-label">🛑 Stop Loss</div>
+          <div class="metric-value" id="resSL">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">⚖️ Calculated R:R (TP2)</div>
+          <div class="metric-value" id="resRR">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">📍 Zone / Dealing Range</div>
+          <div class="metric-value" id="resRange">-</div>
         </div>
       </div>
 
-      <div class="result-group">
-        <div class="result-label">Entry Area / Price (Tap to copy)</div>
-        <div class="result-value"><span class="copy-pill" id="resEntry" onclick="copyText(this)">-</span></div>
+      <div class="metric-label" style="margin-bottom:6px;">✅ Take Profit Targets (Tap to copy)</div>
+      <div class="tp-stack">
+        <div class="tp-box" onclick="copyText(this.querySelector('.tp-price'))">
+          <div class="tp-tag">TP 1</div>
+          <div class="tp-price" id="resTP1">-</div>
+          <div class="tp-rr" id="resRR1">R:R -</div>
+        </div>
+        <div class="tp-box" onclick="copyText(this.querySelector('.tp-price'))">
+          <div class="tp-tag">TP 2</div>
+          <div class="tp-price" id="resTP2">-</div>
+          <div class="tp-rr" id="resRR2">R:R -</div>
+        </div>
+        <div class="tp-box" onclick="copyText(this.querySelector('.tp-price'))">
+          <div class="tp-tag">TP 3</div>
+          <div class="tp-price" id="resTP3">-</div>
+          <div class="tp-rr" id="resRR3">R:R -</div>
+        </div>
       </div>
 
-      <div class="result-group">
-        <div class="result-label">Stop Loss (Tap to copy)</div>
-        <div class="result-value"><span class="copy-pill" id="resSL" onclick="copyText(this)">-</span></div>
-      </div>
+      <div class="confluence-tags" id="confluenceTags"></div>
 
-      <div class="result-group">
-        <div class="result-label">Take Profit (Tap to copy)</div>
-        <div class="result-value"><span class="copy-pill" id="resTP" onclick="copyText(this)">-</span></div>
-      </div>
-
-      <div class="result-group" style="margin-bottom:0;">
-        <div class="result-label">Reason (ICT / SMC Analysis)</div>
+      <div class="reason-box">
+        <div class="metric-label" style="margin-bottom:4px;">📝 ICT / SMC Technical Breakdown</div>
         <p class="reason-text" id="resReason">-</p>
       </div>
+
+      <button class="btn-secondary" style="width:100%;" onclick="copyFullSignal()">📋 Copy Full Signal</button>
     </div>
 
     <div class="brand-footer">✨ Lin Technology &lt; Admin Lin &gt;</div>
@@ -424,8 +545,9 @@
   <div class="modal-backdrop" id="tokenModal">
     <div class="modal">
       <h3>User Access Token</h3>
-      <p style="font-size:12px; color:var(--muted); margin-top:0;">
-        Admin ပေးထားတဲ့ Token ကို ထည့်ပြီး သက်တမ်းရက်အတွင်း အသုံးပြုပါ။
+      <p style="font-size:12px; color:var(--muted); margin-top:0; line-height:1.5;">
+        Admin ပေးထားတဲ့ Token ကို ထည့်ပြီး သက်တမ်းရက်အတွင်း အသုံးပြုပါ။<br />
+        Token ယူရန် ဆက်သွယ်ရန် — <strong>@linwathan &lt; Lin Technology &gt;</strong>
       </p>
       <input type="text" id="userTokenInput" placeholder="Paste your access token (LIN-...)" />
       <div style="display:flex; gap:8px; justify-content:flex-end;">
@@ -438,20 +560,24 @@
   <!-- Admin Token Generator Modal -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal">
-      <h3>Admin Token Generator</h3>
+      <h3>👑 Admin Panel (Unlimited Access)</h3>
       <div id="adminAuthBox">
         <input type="password" id="adminPassInput" placeholder="Enter Admin Passcode..." />
         <div style="display:flex; gap:8px; justify-content:flex-end;">
           <button class="btn-secondary" onclick="closeModal('adminModal')">Cancel</button>
-          <button class="btn-analyze" style="width:auto; padding:10px 16px;" onclick="unlockAdmin()">Unlock</button>
+          <button class="btn-analyze" style="width:auto; padding:10px 16px;" onclick="unlockAdmin()">Unlock Admin</button>
         </div>
       </div>
 
       <div id="adminPanelBox" style="display:none;">
-        <label class="result-label">User Label / Name</label>
+        <p style="font-size:12px; color:var(--gold); margin-top:0; font-weight:600;">
+          ✅ Admin Unlimited Access Active (Token မလိုပါ)
+        </p>
+
+        <label class="metric-label">User Label / Name</label>
         <input type="text" id="genUserLabel" placeholder="e.g. Member 01" />
 
-        <label class="result-label">Valid Days (ရက်အကန့်အသတ်)</label>
+        <label class="metric-label">Valid Days (ရက်အကန့်အသတ်)</label>
         <select id="genDays">
           <option value="1">1 Day</option>
           <option value="3">3 Days</option>
@@ -460,11 +586,12 @@
           <option value="30">30 Days</option>
         </select>
 
-        <button class="btn-analyze" style="margin-bottom:10px;" onclick="generateUserToken()">🎟️ Generate Token</button>
+        <button class="btn-analyze" style="margin-bottom:10px;" onclick="generateUserToken()">🎟️ Generate User Token</button>
 
         <div class="token-box" id="generatedTokenBox">No token generated yet.</div>
-        <div style="display:flex; gap:8px; justify-content:space-between;">
+        <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
           <button class="btn-secondary" onclick="copyGeneratedToken()">📋 Copy Token</button>
+          <button class="btn-secondary" onclick="lockAdmin()">🔒 Lock Admin</button>
           <button class="btn-secondary" onclick="closeModal('adminModal')">Done</button>
         </div>
       </div>
@@ -476,7 +603,7 @@
     <div class="modal">
       <h3>Gemini API &amp; Strategy Note</h3>
       <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key here..." />
-      <textarea id="noteInput" rows="2" placeholder="Optional note (e.g., Focus on XAUUSD 15m BOS + FVG)"></textarea>
+      <textarea id="noteInput" rows="2" placeholder="Optional note (e.g., London session XAUUSD 15m FVG)"></textarea>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button class="btn-secondary" onclick="closeModal('settingsModal')">Cancel</button>
         <button class="btn-analyze" style="width:auto; padding:10px 16px;" onclick="saveSettings()">Save</button>
@@ -487,35 +614,82 @@
   <script>
     const ADMIN_PASSCODE = "LINADMIN2026";
     const TOKEN_SECRET_SALT = "LIN_TECH_XAU_2026";
+    const CONTACT_LABEL = "@linwathan < Lin Technology >";
 
     let base64Image = null;
     let imageMime = "image/jpeg";
     let executionMode = "auto";
     let lastGeneratedToken = "";
+    let lastSignalData = null;
 
-    const BASE_SYSTEM_PROMPT = `You are an expert XAUUSD / financial chart trading analyst using ICT and Smart Money Concepts (SMC).
-Analyze the provided chart image carefully with strict risk discipline:
-1. Higher Timeframe Bias: Identify directional bias (bullish, bearish, or neutral) using BOS, CHoCH, swing highs/lows, and liquidity pools (BSL/SSL).
-2. Lower Timeframe Entry & Structure: Look for liquidity sweeps, strong displacement candles, order blocks, and unmitigated FVG / IFVG zones.
-3. Execution Choice (Limit vs. Instant Market Buy/Sell):
-   - Use Limit order (Buy Limit / Sell Limit) when price is away from a high-confluence POI (FVG, IFVG, Order Block) in discount/premium so the user can enter on pullback without chasing.
-   - Use Instant Market order (Instant Buy / Instant Sell) ONLY when price is currently reacting cleanly at a confirmed POI/BOS/CHoCH with strong momentum and clear invalidation room.
-   - If structure is choppy/unclear or no safe setup exists, return neutral/no-trade clearly without fabricating fake prices.
-4. Risk & Reward: Always define logical Stop Loss beyond invalidation structure, realistic Take Profit targets toward liquidity, and clear Risk-to-Reward ratio.
+    const BASE_SYSTEM_PROMPT = `You are a senior institutional ICT & Smart Money Concepts (SMC) chart analyst specializing in XAUUSD, Forex, Indices, and Crypto.
+Inspect the uploaded chart image rigorously and only output high-probability, structurally valid trade setups.
 
-Return ONLY valid JSON with these exact keys:
+### ICT / SMC Analytical Protocol:
+1. **Market Structure & Bias**: Identify external/internal swing highs & lows, Break of Structure (BOS), Change of Character (CHoCH / MSS), and overall directional bias (bullish, bearish, or neutral).
+2. **Liquidity & Dealing Range**: Locate Buy-Side Liquidity (BSL), Sell-Side Liquidity (SSL), Equal Highs/Lows (EQH/EQL), and determine whether current price is in Premium (>50%) or Discount (<50%).
+   - Only take Longs in Discount after SSL sweep or bullish BOS/MSS + FVG/OB.
+   - Only take Shorts in Premium after BSL sweep or bearish BOS/MSS + FVG/OB.
+3. **Execution Classification (Limit vs. Instant Market)**:
+   - **Buy Limit / Sell Limit**: Choose when current price has NOT yet tapped the unmitigated POI (FVG, IFVG, Breaker Block, or Order Block) so the trader sets a pending limit order at the optimal pullback zone.
+   - **Instant Buy / Instant Sell**: Choose ONLY when price is ALREADY inside/rejecting a confirmed POI with visible displacement/rejection candle and clean room to TP1 (at least 1:1.5 R:R).
+   - **No Trade**: Choose if price is trapped in mid-range chop, lacks clear BOS/CHoCH, or offers < 1:1.5 R:R to structural targets.
+4. **Stop Loss & 3-Tier Take Profit (TP1, TP2, TP3)**:
+   - Extract exact numeric price levels visible on the chart's right-hand price axis. Never invent prices off the visible scale.
+   - **Stop Loss**: Place strictly beyond the structural swing low/high or POI invalidation wick (with realistic buffer).
+   - **TP1**: Conservative target at nearest internal liquidity / 1:1.5 R:R level.
+   - **TP2**: Main structural target at opposing swing high/low / major FVG fill (minimum 1:2 to 1:3 R:R).
+   - **TP3**: Extended runner target at external BSL/SSL liquidity pool.
+
+Return ONLY valid JSON matching this exact schema:
 {
   "pair": "e.g. XAUUSD",
-  "timeframe": "e.g. 1H / 15m",
+  "timeframe": "e.g. 15m",
   "bias": "bullish | bearish | neutral",
+  "confidence": "High | Medium | Low",
+  "dealing_range": "Discount | Premium | Equilibrium",
   "execution_mode": "Buy Limit | Sell Limit | Instant Buy | Instant Sell | No Trade",
-  "signal_title": "e.g. Bullish Trend (Buy Limit) or Bullish Momentum (Instant Buy) or No Clear Setup",
-  "entry_area": "e.g. 3648.00 - 3652.00 or 3665.50",
-  "stop_loss": "e.g. 3638.50",
-  "take_profit": "e.g. 3670.00 - 3684.00",
-  "rr_ratio": "e.g. 1:2.2",
-  "reason": "Clear 2-4 sentence ICT/SMC explanation covering HTF bias, liquidity/structure, POI/execution choice, and invalidation."
+  "signal_title": "e.g. Bullish Displacement + FVG Pullback",
+  "entry_price": "exact numeric price or tight zone e.g. 3648.50 or 3648.00 - 3650.00",
+  "stop_loss": "exact numeric price e.g. 3641.00",
+  "tp1": "exact numeric price e.g. 3660.00",
+  "tp2": "exact numeric price e.g. 3672.00",
+  "tp3": "exact numeric price e.g. 3685.00",
+  "confluences": ["e.g. SSL Sweep", "Bullish MSS", "15m FVG", "Discount Zone"],
+  "reason": "Concise 3-4 sentence institutional explanation detailing liquidity sweep, BOS/MSS, POI entry, SL invalidation, and TP1-TP3 targets."
 }`;
+
+    function parseNumericPrice(val) {
+      if (val === null || val === undefined) return NaN;
+      const str = String(val).replace(/,/g, "");
+      const matches = str.match(/-?\d+(\.\d+)?/g);
+      if (!matches || matches.length === 0) return NaN;
+      if (matches.length >= 2 && str.includes("-")) {
+        return (parseFloat(matches[0]) + parseFloat(matches[1])) / 2;
+      }
+      return parseFloat(matches[0]);
+    }
+
+    function computeAccurateRR(entryVal, slVal, tpVal, bias) {
+      const entry = parseNumericPrice(entryVal);
+      const sl = parseNumericPrice(slVal);
+      const tp = parseNumericPrice(tpVal);
+      if (isNaN(entry) || isNaN(sl) || isNaN(tp)) return null;
+
+      const risk = Math.abs(entry - sl);
+      if (risk <= 0) return null;
+
+      if (bias === "bullish" && (sl >= entry || tp <= entry)) return null;
+      if (bias === "bearish" && (sl <= entry || tp >= entry)) return null;
+
+      const reward = Math.abs(tp - entry);
+      const rr = reward / risk;
+      return `1:${rr.toFixed(2)}`;
+    }
+
+    function isAdminActive() {
+      return localStorage.getItem("lin_admin_unlocked") === "true";
+    }
 
     function simpleHash(str) {
       let h = 2166136261;
@@ -542,6 +716,17 @@ Return ONLY valid JSON with these exact keys:
       return `LIN.${b64}.${sig}`;
     }
 
+    function getTelegramUserId() {
+      try {
+        const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
+          ? window.Telegram.WebApp.initDataUnsafe.user
+          : null;
+        return u && u.id ? Number(u.id) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     function verifyUserToken(tokenStr) {
       if (!tokenStr || typeof tokenStr !== "string") {
         return { valid: false, reason: "Token မထည့်ရသေးပါ" };
@@ -560,6 +745,12 @@ Return ONLY valid JSON with these exact keys:
         while (norm.length % 4) norm += "=";
         const jsonStr = decodeURIComponent(escape(atob(norm)));
         const payload = JSON.parse(jsonStr);
+
+        const tgUid = getTelegramUserId();
+        if (tgUid && payload.uid && Number(payload.uid) !== tgUid) {
+          return { valid: false, reason: `Token သည် User ID ${payload.uid} အတွက်သာ ဖြစ်ပါသည်` };
+        }
+
         if (!payload.exp || Date.now() > Number(payload.exp)) {
           return { valid: false, reason: "Token သက်တမ်း ကုန်သွားပါပြီ" };
         }
@@ -568,6 +759,7 @@ Return ONLY valid JSON with these exact keys:
         const expDate = new Date(Number(payload.exp)).toLocaleDateString();
         return {
           valid: true,
+          uid: payload.uid || "-",
           user: payload.u || "Member",
           remDays,
           expDate
@@ -577,22 +769,39 @@ Return ONLY valid JSON with these exact keys:
       }
     }
 
+    function hasValidAccess() {
+      if (isAdminActive()) return true;
+      const savedToken = localStorage.getItem("lin_user_token") || "";
+      return verifyUserToken(savedToken).valid;
+    }
+
     function refreshAccessUI() {
+      const el = document.getElementById("accessStatusText");
+      const actionBtn = document.getElementById("accessActionBtn");
+
+      if (isAdminActive()) {
+        el.innerHTML = `<span class="badge-admin">👑 Admin Unlimited</span> • Token မလိုဘဲ အကန့်အသတ်မဲ့ သုံးနိုင်သည်`;
+        actionBtn.textContent = "Admin Panel";
+        actionBtn.onclick = openAdminModal;
+        updateAnalyzeButtonState();
+        return;
+      }
+
+      actionBtn.textContent = "Enter Token";
+      actionBtn.onclick = openTokenModal;
+
       const savedToken = localStorage.getItem("lin_user_token") || "";
       const check = verifyUserToken(savedToken);
-      const el = document.getElementById("accessStatusText");
       if (check.valid) {
         el.innerHTML = `<span class="badge-ok">✅ Active (${escapeHtml(check.user)})</span> • ${check.remDays}d left (Exp: ${escapeHtml(check.expDate)})`;
       } else {
-        el.innerHTML = `<span class="badge-err">🔒 Locked:</span> ${escapeHtml(check.reason)}`;
+        el.innerHTML = `<span class="badge-err">🔒 Locked:</span> ${escapeHtml(check.reason)} • Token ယူရန် <strong>${escapeHtml(CONTACT_LABEL)}</strong>`;
       }
       updateAnalyzeButtonState();
     }
 
     function updateAnalyzeButtonState() {
-      const savedToken = localStorage.getItem("lin_user_token") || "";
-      const hasAccess = verifyUserToken(savedToken).valid;
-      document.getElementById("analyzeBtn").disabled = !(hasAccess && Boolean(base64Image));
+      document.getElementById("analyzeBtn").disabled = !(hasValidAccess() && Boolean(base64Image));
     }
 
     function escapeHtml(s) {
@@ -628,6 +837,12 @@ Return ONLY valid JSON with these exact keys:
         window.Telegram.WebApp.expand();
       }
 
+      const params = new URLSearchParams(window.location.search);
+      const queryToken = params.get("token");
+      if (queryToken) {
+        localStorage.setItem("lin_user_token", queryToken.trim());
+      }
+
       const savedTheme = localStorage.getItem("lin_theme") || "dark";
       applyTheme(savedTheme);
 
@@ -644,9 +859,14 @@ Return ONLY valid JSON with these exact keys:
       document.getElementById("tokenModal").classList.add("open");
     }
     function openAdminModal() {
-      document.getElementById("adminAuthBox").style.display = "block";
-      document.getElementById("adminPanelBox").style.display = "none";
       document.getElementById("adminPassInput").value = "";
+      if (isAdminActive()) {
+        document.getElementById("adminAuthBox").style.display = "none";
+        document.getElementById("adminPanelBox").style.display = "block";
+      } else {
+        document.getElementById("adminAuthBox").style.display = "block";
+        document.getElementById("adminPanelBox").style.display = "none";
+      }
       document.getElementById("adminModal").classList.add("open");
     }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
@@ -661,7 +881,7 @@ Return ONLY valid JSON with these exact keys:
       const tok = document.getElementById("userTokenInput").value.trim();
       const check = verifyUserToken(tok);
       if (!check.valid) {
-        alert("Token မအောင်မြင်ပါ: " + check.reason);
+        alert(`Token မအောင်မြင်ပါ: ${check.reason}\nToken ယူရန် ဆက်သွယ်ရန် — ${CONTACT_LABEL}`);
         return;
       }
       localStorage.setItem("lin_user_token", tok);
@@ -676,8 +896,17 @@ Return ONLY valid JSON with these exact keys:
         alert("Admin Passcode မှားယွင်းနေပါသည်");
         return;
       }
+      localStorage.setItem("lin_admin_unlocked", "true");
       document.getElementById("adminAuthBox").style.display = "none";
       document.getElementById("adminPanelBox").style.display = "block";
+      refreshAccessUI();
+    }
+
+    function lockAdmin() {
+      localStorage.removeItem("lin_admin_unlocked");
+      document.getElementById("adminAuthBox").style.display = "block";
+      document.getElementById("adminPanelBox").style.display = "none";
+      refreshAccessUI();
     }
 
     function generateUserToken() {
@@ -715,6 +944,7 @@ Return ONLY valid JSON with these exact keys:
 
     function clearImage() {
       base64Image = null;
+      lastSignalData = null;
       document.getElementById("chartImg").style.display = "none";
       document.getElementById("placeholderText").style.display = "block";
       document.getElementById("statusCaption").textContent = "Upload or capture chart to get started";
@@ -723,26 +953,47 @@ Return ONLY valid JSON with these exact keys:
     }
 
     function copyText(el) {
-      navigator.clipboard.writeText(el.textContent);
-      const old = el.textContent;
+      if (!el) return;
+      const txt = el.textContent.trim();
+      if (!txt || txt === "-") return;
+      navigator.clipboard.writeText(txt);
       el.textContent = "Copied! ✓";
-      setTimeout(() => (el.textContent = old), 900);
+      setTimeout(() => (el.textContent = txt), 900);
+    }
+
+    function copyFullSignal() {
+      if (!lastSignalData) return;
+      const d = lastSignalData;
+      const msg = [
+        `📊 ${d.pair || "XAUUSD"} (${d.timeframe || "-"})`,
+        `📡 ${d.execution_mode || "-"} — ${d.signal_title || "-"}`,
+        `🎯 Entry: ${d.entry_price || "-"}`,
+        `🛑 SL: ${d.stop_loss || "-"}`,
+        `✅ TP1: ${d.tp1 || "-"}`,
+        `✅ TP2: ${d.tp2 || "-"}`,
+        `✅ TP3: ${d.tp3 || "-"}`,
+        `⚖️ R:R (TP2): ${d.calc_rr2 || "-"}`,
+        `📝 ${d.reason || "-"}`,
+        `✨ Lin Technology < Admin Lin >`
+      ].join("\n");
+      navigator.clipboard.writeText(msg);
+      alert("Full Signal Copy ကူးပြီးပါပြီ ✓");
     }
 
     function getModeInstruction() {
       if (executionMode === "limit") {
-        return "Focus strictly on PENDING LIMIT setups (Buy Limit or Sell Limit) at unmitigated FVG/IFVG/Order Block pullbacks. If no clean limit zone exists, set execution_mode to 'No Trade'.";
+        return "MODE: LIMIT ORDER ONLY. Find the highest-probability pending Buy Limit or Sell Limit at an unmitigated FVG/IFVG/Order Block in Discount/Premium. If no clean pullback zone exists, return 'No Trade'.";
       }
       if (executionMode === "market") {
-        return "Evaluate INSTANT MARKET execution (Instant Buy or Instant Sell) right now if structure, momentum, and POI align safely; otherwise return 'No Trade'.";
+        return "MODE: INSTANT MARKET EXECUTION ONLY. Evaluate whether an Instant Buy or Instant Sell is valid RIGHT NOW at current price based on confirmed POI reaction + displacement + >= 1:1.5 R:R to TP1; otherwise return 'No Trade'.";
       }
-      return "Evaluate BOTH Limit pullback setups (Buy Limit / Sell Limit) and Instant Market execution (Instant Buy / Instant Sell) and pick the highest-probability one.";
+      return "MODE: AUTO BEST SETUP. Compare pending Limit Order vs. Instant Market Buy/Sell and select whichever offers cleaner structure, liquidity confluence, and >= 1:2 R:R.";
     }
 
     async function analyzeChart() {
-      const tokenCheck = verifyUserToken(localStorage.getItem("lin_user_token") || "");
-      if (!tokenCheck.valid) {
-        alert("Access Token လိုအပ်ပါသည်: " + tokenCheck.reason);
+      if (!hasValidAccess()) {
+        const tokenCheck = verifyUserToken(localStorage.getItem("lin_user_token") || "");
+        alert(`Access Token လိုအပ်ပါသည်: ${tokenCheck.reason}\nToken ယူရန် ဆက်သွယ်ရန် — ${CONTACT_LABEL}`);
         openTokenModal();
         return;
       }
@@ -756,10 +1007,10 @@ Return ONLY valid JSON with these exact keys:
 
       const btn = document.getElementById("analyzeBtn");
       btn.disabled = true;
-      btn.textContent = "⏳ Analyzing Chart...";
+      btn.textContent = "⏳ Analyzing ICT/SMC Structure...";
 
       const userNote = localStorage.getItem("user_chart_note") || "";
-      const promptText = `${getModeInstruction()}\n${userNote ? "User note: " + userNote : ""}`;
+      const promptText = `${getModeInstruction()}\n${userNote ? "Additional user note: " + userNote : ""}`;
 
       try {
         const res = await fetch(
@@ -777,7 +1028,7 @@ Return ONLY valid JSON with these exact keys:
               }],
               generationConfig: {
                 responseMimeType: "application/json",
-                temperature: 0.2
+                temperature: 0.15
               }
             })
           }
@@ -788,19 +1039,45 @@ Return ONLY valid JSON with these exact keys:
 
         const raw = json.candidates[0].content.parts[0].text;
         const data = JSON.parse(raw);
+        const bias = (data.bias || "neutral").toLowerCase();
 
-        document.getElementById("resPair").textContent = data.pair || "XAUUSD";
+        const rr1 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp1, bias) || "-";
+        const rr2 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp2, bias) || "-";
+        const rr3 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp3, bias) || "-";
+        data.calc_rr2 = rr2;
+        lastSignalData = data;
+
+        document.getElementById("resPair").textContent = (data.pair || "XAUUSD").toUpperCase();
         document.getElementById("resTimeframe").textContent = data.timeframe || "-";
-        document.getElementById("resSignal").textContent = data.signal_title || "-";
-        document.getElementById("resOrderType").textContent = data.execution_mode || "-";
-        document.getElementById("resRR").textContent = data.rr_ratio || "-";
-        document.getElementById("resEntry").textContent = data.entry_area || "-";
+        document.getElementById("resConfidence").textContent = `Confidence: ${data.confidence || "Medium"}`;
+        document.getElementById("resSignal").textContent = data.signal_title || "No Clear Setup";
+        document.getElementById("resOrderType").textContent = (data.execution_mode || "NO TRADE").toUpperCase();
+        document.getElementById("resEntry").textContent = data.entry_price || "-";
         document.getElementById("resSL").textContent = data.stop_loss || "-";
-        document.getElementById("resTP").textContent = data.take_profit || "-";
+        document.getElementById("resRR").textContent = rr2;
+        document.getElementById("resRange").textContent = data.dealing_range || "-";
+
+        document.getElementById("resTP1").textContent = data.tp1 || "-";
+        document.getElementById("resRR1").textContent = `R:R ${rr1}`;
+        document.getElementById("resTP2").textContent = data.tp2 || "-";
+        document.getElementById("resRR2").textContent = `R:R ${rr2}`;
+        document.getElementById("resTP3").textContent = data.tp3 || "-";
+        document.getElementById("resRR3").textContent = `R:R ${rr3}`;
+
         document.getElementById("resReason").textContent = data.reason || "-";
 
+        const tagsBox = document.getElementById("confluenceTags");
+        tagsBox.innerHTML = "";
+        if (Array.isArray(data.confluences)) {
+          data.confluences.forEach((tag) => {
+            const span = document.createElement("span");
+            span.className = "c-tag";
+            span.textContent = "✓ " + tag;
+            tagsBox.appendChild(span);
+          });
+        }
+
         const banner = document.getElementById("signalBanner");
-        const bias = (data.bias || "neutral").toLowerCase();
         banner.className = "signal-banner " + (bias === "bullish" ? "bullish" : bias === "bearish" ? "bearish" : "neutral");
 
         document.getElementById("resultCard").style.display = "block";
