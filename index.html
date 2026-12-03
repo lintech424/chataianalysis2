@@ -395,6 +395,22 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
+    .lot-highlight.warn {
+      color: var(--danger);
+    }
+
+    .risk-warning {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      background: var(--bear-bg);
+      color: var(--bear-text);
+      font-weight: 600;
+      display: none;
+    }
+
     .confluence-tags {
       display: flex;
       flex-wrap: wrap;
@@ -518,15 +534,15 @@
       <h1>Chart AI Pro</h1>
       <div class="top-actions">
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
-        <button class="icon-btn" id="tokenBtn" onclick="openTokenModal()">🎟️ Token</button>
+        <button class="icon-btn" id="tokenBtn" onclick="openTokenModal()">💎 Points</button>
         <button class="icon-btn" onclick="openAdminModal()">👑 Admin</button>
         <button class="icon-btn" onclick="openSettings()">⚙️ API</button>
       </div>
     </div>
 
     <div class="access-bar">
-      <div id="accessStatusText">Checking access...</div>
-      <button class="icon-btn" id="accessActionBtn" style="padding:4px 8px;" onclick="openTokenModal()">Enter Token</button>
+      <div id="accessStatusText">Checking points...</div>
+      <button class="icon-btn" id="accessActionBtn" style="padding:4px 8px;" onclick="openTokenModal()">Add Points</button>
     </div>
 
     <div class="card">
@@ -539,7 +555,7 @@
       <div class="preview-box" id="previewBox">
         <div class="placeholder-text" id="placeholderText">
           📊 Chart ပုံကို ဖုန်းကင်မရာဖြင့် ရိုက်ပါ၊ Gallery မှ ရွေးပါ သို့မဟုတ် Paste လုပ်ပါ<br />
-          <small>ICT/SMC • Pullback Limit + FVG/OB + TP1/TP2/TP3</small>
+          <small>1 Analysis = 1 Point • First-time User gets 1 Free Trial</small>
         </div>
         <img id="chartImg" style="display:none;" alt="Chart preview" />
       </div>
@@ -559,7 +575,7 @@
       <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)" />
       <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleFile(event)" />
 
-      <button class="btn-analyze" id="analyzeBtn" onclick="analyzeChart()" disabled>✨ Analyze Chart</button>
+      <button class="btn-analyze" id="analyzeBtn" onclick="analyzeChart()" disabled>✨ Analyze Chart (1 Point)</button>
     </div>
 
     <div class="card" id="resultCard" style="display:none;">
@@ -639,6 +655,7 @@
           <span style="color:var(--muted);" id="calcRiskUsd">Risk Amount: $5.00</span>
           <span class="lot-highlight" id="calcLotResult">0.01 Lot</span>
         </div>
+        <div class="risk-warning" id="calcRiskWarning"></div>
       </div>
 
       <div class="confluence-tags" id="confluenceTags"></div>
@@ -648,9 +665,13 @@
         <p class="reason-text" id="resReason">-</p>
       </div>
 
-      <div class="btn-row" style="margin-bottom:0;">
+      <div class="btn-row" style="margin-bottom:8px;">
         <button class="btn-secondary" onclick="copyShortSignal()">⚡ Copy Short</button>
         <button class="btn-secondary" style="background:var(--primary); color:#fff; border-color:var(--primary);" onclick="copyFullSignal()">📋 Copy Full Signal</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <button class="btn-secondary" style="background:var(--gold); color:#111827; border-color:var(--gold); font-weight:700;" onclick="sendSignalToBot('vip')">👑 Send VIP Channel</button>
+        <button class="btn-secondary" style="background:var(--blue); color:#ffffff; border-color:var(--blue); font-weight:700;" onclick="sendSignalToBot('free')">📢 Send Free Channel</button>
       </div>
     </div>
 
@@ -667,26 +688,26 @@
     <div class="brand-footer">✨ Lin Technology &lt; Admin Lin &gt;</div>
   </div>
 
-  <!-- User Token Modal -->
+  <!-- User Point Token Modal -->
   <div class="modal-backdrop" id="tokenModal">
     <div class="modal">
-      <h3>User Access Token</h3>
+      <h3>Point Token &amp; Free Trial</h3>
       <p style="font-size:12px; color:var(--muted); margin-top:0; line-height:1.5;">
-        Admin ပေးထားတဲ့ Token ကို ထည့်ပြီး သက်တမ်းရက်အတွင်း အသုံးပြုပါ။<br />
-        Token ယူရန် ဆက်သွယ်ရန် — <strong>@linwathan &lt; Lin Technology &gt;</strong>
+        ပထမဆုံး <strong>1 ကြိမ် Free Trial</strong> ရရှိပါမည်။ Point ထပ်ထည့်လိုပါက Admin ထံက ဝယ်ယူထားတဲ့ Point Token ကို ထည့်သွင်းပါ။<br />
+        Point ဝယ်ယူရန် ဆက်သွယ်ရန် — <strong>@linwathan &lt; Lin Technology &gt;</strong>
       </p>
-      <input type="text" id="userTokenInput" placeholder="Paste your access token (LIN-...)" />
+      <input type="text" id="userTokenInput" placeholder="Paste your point token (LIN-...)" />
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button class="btn-secondary" onclick="closeModal('tokenModal')">Close</button>
-        <button class="btn-analyze" style="width:auto; padding:10px 16px;" onclick="activateUserToken()">Activate</button>
+        <button class="btn-analyze" style="width:auto; padding:10px 16px;" onclick="activateUserToken()">Add Points</button>
       </div>
     </div>
   </div>
 
-  <!-- Admin Token Generator Modal -->
+  <!-- Admin Point Generator Modal -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal">
-      <h3>👑 Admin Panel (Unlimited Access)</h3>
+      <h3>👑 Admin Panel (Unlimited Points)</h3>
       <div id="adminAuthBox">
         <input type="password" id="adminPassInput" placeholder="Enter Admin Passcode..." />
         <div style="display:flex; gap:8px; justify-content:flex-end;">
@@ -697,24 +718,24 @@
 
       <div id="adminPanelBox" style="display:none;">
         <p style="font-size:12px; color:var(--gold); margin-top:0; font-weight:600;">
-          ✅ Admin Unlimited Access Active (Token မလိုပါ)
+          ✅ Admin Unlimited Mode Active (1 Analysis = 1 Point)
         </p>
 
-        <label class="metric-label">User Label / Name</label>
+        <label class="metric-label">User Label / Buyer Name</label>
         <input type="text" id="genUserLabel" placeholder="e.g. Member 01" />
 
-        <label class="metric-label">Valid Days (ရက်အကန့်အသတ်)</label>
-        <select id="genDays">
-          <option value="1">1 Day</option>
-          <option value="3">3 Days</option>
-          <option value="7" selected>7 Days</option>
-          <option value="15">15 Days</option>
-          <option value="30">30 Days</option>
+        <label class="metric-label">Points Pack (ရောင်းချမည့် Point အရေအတွက်)</label>
+        <select id="genPoints">
+          <option value="5">5 Points</option>
+          <option value="10" selected>10 Points</option>
+          <option value="25">25 Points</option>
+          <option value="50">50 Points</option>
+          <option value="100">100 Points</option>
         </select>
 
-        <button class="btn-analyze" style="margin-bottom:10px;" onclick="generateUserToken()">🎟️ Generate User Token</button>
+        <button class="btn-analyze" style="margin-bottom:10px;" onclick="generatePointToken()">💎 Generate Point Token</button>
 
-        <div class="token-box" id="generatedTokenBox">No token generated yet.</div>
+        <div class="token-box" id="generatedTokenBox">No point token generated yet.</div>
         <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
           <button class="btn-secondary" onclick="copyGeneratedToken()">📋 Copy Token</button>
           <button class="btn-secondary" onclick="lockAdmin()">🔒 Lock Admin</button>
@@ -742,6 +763,9 @@
     const TOKEN_SECRET_SALT = "LIN_TECH_XAU_2026";
     const CONTACT_LABEL = "@linwathan < Lin Technology >";
     const HISTORY_KEY = "lin_signal_history_v2";
+    const POINTS_KEY = "lin_user_points_v1";
+    const USED_TOKEN_SIGS_KEY = "lin_used_token_sigs_v1";
+    const FREE_TRIAL_USED_KEY = "lin_free_trial_used_v1";
 
     let base64Image = null;
     let imageMime = "image/jpeg";
@@ -824,26 +848,37 @@ Return ONLY valid JSON matching this exact schema:
     }
 
     function estimateLotSize(pair, balance, riskPct, riskPoints) {
-      if (isNaN(balance) || balance <= 0 || isNaN(riskPct) || riskPct <= 0 || isNaN(riskPoints) || riskPoints <= 0) {
-        return { riskUsd: 0, lotStr: "0.01 Lot" };
+      if (isNaN(balance) || balance <= 0 || isNaN(riskPct) || riskPct <= 0) {
+        return { riskUsd: 0, lotStr: "0.01 Lot", overRisk: false, minLotRiskUsd: 0, maxSafePts: NaN };
       }
       const riskUsd = balance * (riskPct / 100);
       const p = (pair || "XAUUSD").toUpperCase();
 
-      let rawLot;
+      let usdPerPointPerLot = 100;
       if (p.includes("XAU") || p.includes("GOLD") || p.includes("BTC")) {
-        // 1.00 lot = ~$100 per $1.00 move on XAUUSD
-        rawLot = riskUsd / (riskPoints * 100);
+        usdPerPointPerLot = 100;
       } else if (p.includes("JPY")) {
-        rawLot = riskUsd / (riskPoints * 1000);
+        usdPerPointPerLot = 1000;
       } else {
-        rawLot = riskUsd / (riskPoints * 100000);
+        usdPerPointPerLot = 100000;
       }
+
+      if (isNaN(riskPoints) || riskPoints <= 0) {
+        return { riskUsd, lotStr: "0.01 Lot", overRisk: false, minLotRiskUsd: 0, maxSafePts: NaN };
+      }
+
+      const rawLot = riskUsd / (riskPoints * usdPerPointPerLot);
+      const minLotRiskUsd = riskPoints * usdPerPointPerLot * 0.01;
+      const maxSafePts = riskUsd / (usdPerPointPerLot * 0.01);
+      const overRisk = minLotRiskUsd > riskUsd + 0.0001;
 
       const clamped = Math.max(0.01, Math.min(50, Math.floor(rawLot * 100) / 100));
       return {
         riskUsd,
-        lotStr: `${clamped.toFixed(2)} Lot`
+        lotStr: `${clamped.toFixed(2)} Lot`,
+        overRisk,
+        minLotRiskUsd,
+        maxSafePts
       };
     }
 
@@ -858,7 +893,27 @@ Return ONLY valid JSON matching this exact schema:
       const calc = estimateLotSize(pair, balance, riskPct, riskPoints);
 
       document.getElementById("calcRiskUsd").textContent = `Risk Amount: $${calc.riskUsd.toFixed(2)}`;
-      document.getElementById("calcLotResult").textContent = isNaN(riskPoints) ? "0.01 Lot (Base)" : calc.lotStr;
+      const lotEl = document.getElementById("calcLotResult");
+      const warnEl = document.getElementById("calcRiskWarning");
+
+      if (isNaN(riskPoints)) {
+        lotEl.textContent = "0.01 Lot (Base)";
+        lotEl.classList.remove("warn");
+        warnEl.style.display = "none";
+        if (lastSignalData) lastSignalData.calc_lot = "0.01 Lot";
+        return;
+      }
+
+      lotEl.textContent = calc.overRisk ? `${calc.lotStr} ⚠️` : calc.lotStr;
+      lotEl.classList.toggle("warn", calc.overRisk);
+
+      if (calc.overRisk) {
+        warnEl.style.display = "block";
+        warnEl.textContent = `⚠️ High Risk Warning: 0.01 Lot ဖြင့် SL (${riskPoints.toFixed(2)} pts) ဝင်ပါက ~$${calc.minLotRiskUsd.toFixed(2)} ရှုံးနိုင်ပြီး Risk Cap ($${calc.riskUsd.toFixed(2)}) ထက် ကျော်နေပါသည်။ 0.01 Lot အတွက် Max Safe SL မှာ ~${calc.maxSafePts.toFixed(2)} pts ဖြစ်ပါသည်။`;
+      } else {
+        warnEl.style.display = "none";
+      }
+
       if (lastSignalData) {
         lastSignalData.calc_lot = calc.lotStr;
       }
@@ -866,6 +921,42 @@ Return ONLY valid JSON matching this exact schema:
 
     function isAdminActive() {
       return localStorage.getItem("lin_admin_unlocked") === "true";
+    }
+
+    function getUserPoints() {
+      const raw = parseInt(localStorage.getItem(POINTS_KEY) || "0", 10);
+      return Number.isNaN(raw) || raw < 0 ? 0 : raw;
+    }
+
+    function setUserPoints(pts) {
+      const safePts = Math.max(0, parseInt(pts, 10) || 0);
+      localStorage.setItem(POINTS_KEY, String(safePts));
+      refreshAccessUI();
+    }
+
+    function hasFreeTrialAvailable() {
+      return localStorage.getItem(FREE_TRIAL_USED_KEY) !== "true";
+    }
+
+    function markFreeTrialUsed() {
+      localStorage.setItem(FREE_TRIAL_USED_KEY, "true");
+      refreshAccessUI();
+    }
+
+    function getUsedTokenSigs() {
+      try {
+        return JSON.parse(localStorage.getItem(USED_TOKEN_SIGS_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function markTokenSigUsed(sig) {
+      const list = getUsedTokenSigs();
+      if (!list.includes(sig)) {
+        list.push(sig);
+        localStorage.setItem(USED_TOKEN_SIGS_KEY, JSON.stringify(list));
+      }
     }
 
     function simpleHash(str) {
@@ -877,12 +968,13 @@ Return ONLY valid JSON matching this exact schema:
       return (h >>> 0).toString(16).padStart(8, "0");
     }
 
-    function createSignedToken(label, days) {
-      const now = Date.now();
-      const exp = now + Number(days) * 24 * 60 * 60 * 1000;
+    function createPointToken(label, points) {
+      const pts = Math.max(1, parseInt(points, 10) || 10);
+      const nonce = Math.random().toString(36).slice(2, 7);
       const payload = {
-        u: (label || "USER").trim().slice(0, 24),
-        exp: exp
+        u: (label || "MEMBER").trim().slice(0, 24),
+        pts: pts,
+        n: nonce
       };
       const rawJson = JSON.stringify(payload);
       const b64 = btoa(unescape(encodeURIComponent(rawJson)))
@@ -893,20 +985,9 @@ Return ONLY valid JSON matching this exact schema:
       return `LIN.${b64}.${sig}`;
     }
 
-    function getTelegramUserId() {
-      try {
-        const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
-          ? window.Telegram.WebApp.initDataUnsafe.user
-          : null;
-        return u && u.id ? Number(u.id) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function verifyUserToken(tokenStr) {
+    function parseAndVerifyPointToken(tokenStr) {
       if (!tokenStr || typeof tokenStr !== "string") {
-        return { valid: false, reason: "Token မထည့်ရသေးပါ" };
+        return { valid: false, reason: "Point Token မထည့်ရသေးပါ" };
       }
       const parts = tokenStr.trim().split(".");
       if (parts.length !== 3 || parts[0] !== "LIN") {
@@ -917,70 +998,73 @@ Return ONLY valid JSON matching this exact schema:
       if (sig !== expectedSig) {
         return { valid: false, reason: "Token အတု (သို့) မှားယွင်းနေပါသည်" };
       }
+      if (getUsedTokenSigs().includes(sig)) {
+        return { valid: false, reason: "ဒီ Point Token ကို အသုံးပြုပြီးသား ဖြစ်ပါသည်" };
+      }
       try {
         let norm = b64.replace(/-/g, "+").replace(/_/g, "/");
         while (norm.length % 4) norm += "=";
         const jsonStr = decodeURIComponent(escape(atob(norm)));
         const payload = JSON.parse(jsonStr);
-
-        const tgUid = getTelegramUserId();
-        if (tgUid && payload.uid && Number(payload.uid) !== tgUid) {
-          return { valid: false, reason: `Token သည် User ID ${payload.uid} အတွက်သာ ဖြစ်ပါသည်` };
+        const pts = parseInt(payload.pts, 10);
+        if (!pts || pts <= 0) {
+          return { valid: false, reason: "Point ပမာဏ မမှန်ပါ" };
         }
-
-        if (!payload.exp || Date.now() > Number(payload.exp)) {
-          return { valid: false, reason: "Token သက်တမ်း ကုန်သွားပါပြီ" };
-        }
-        const remMs = Number(payload.exp) - Date.now();
-        const remDays = Math.max(1, Math.ceil(remMs / (24 * 60 * 60 * 1000)));
-        const expDate = new Date(Number(payload.exp)).toLocaleDateString();
         return {
           valid: true,
-          uid: payload.uid || "-",
+          sig: sig,
           user: payload.u || "Member",
-          remDays,
-          expDate
+          points: pts
         };
       } catch (e) {
         return { valid: false, reason: "Token ဖတ်မရပါ" };
       }
     }
 
-    function hasValidAccess() {
+    function canRunAnalysis() {
       if (isAdminActive()) return true;
-      const savedToken = localStorage.getItem("lin_user_token") || "";
-      return verifyUserToken(savedToken).valid;
+      if (getUserPoints() >= 1) return true;
+      if (hasFreeTrialAvailable()) return true;
+      return false;
     }
 
     function refreshAccessUI() {
       const el = document.getElementById("accessStatusText");
       const actionBtn = document.getElementById("accessActionBtn");
+      const analyzeBtn = document.getElementById("analyzeBtn");
 
       if (isAdminActive()) {
-        el.innerHTML = `<span class="badge-admin">👑 Admin Unlimited</span> • Token မလိုဘဲ အကန့်အသတ်မဲ့ သုံးနိုင်သည်`;
+        el.innerHTML = `<span class="badge-admin">👑 Admin Unlimited</span> • 1 Analysis = 1 Point (Unlimited)`;
         actionBtn.textContent = "Admin Panel";
         actionBtn.onclick = openAdminModal;
+        analyzeBtn.textContent = "✨ Analyze Chart (1 Point)";
         updateAnalyzeButtonState();
         return;
       }
 
-      actionBtn.textContent = "Enter Token";
+      actionBtn.textContent = "Add Points";
       actionBtn.onclick = openTokenModal;
 
-      const savedToken = localStorage.getItem("lin_user_token") || "";
-      const check = verifyUserToken(savedToken);
-      if (check.valid) {
-        const badgeClass = check.remDays <= 2 ? "badge-warn" : "badge-ok";
-        const warnText = check.remDays <= 2 ? " • ⚠️ သက်တမ်းကုန်ခါနီးပါပြီ" : "";
-        el.innerHTML = `<span class="${badgeClass}">✅ ${escapeHtml(check.user)}</span> • ${check.remDays}d left (Exp: ${escapeHtml(check.expDate)})${warnText}`;
+      const pts = getUserPoints();
+      const freeLeft = hasFreeTrialAvailable();
+
+      if (pts > 0) {
+        const warn = pts <= 2 ? " • ⚠️ Point နည်းနေပါပြီ" : "";
+        el.innerHTML = `<span class="badge-ok">💎 ${pts} Points</span> • 1 Analysis = 1 Point${warn}`;
+        analyzeBtn.textContent = "✨ Analyze Chart (1 Point)";
+      } else if (freeLeft) {
+        el.innerHTML = `<span class="badge-ok">🎁 Free Trial (1 Left)</span> • ပထမဆုံး 1 ကြိမ် အခမဲ့ စမ်းသုံးနိုင်သည်`;
+        analyzeBtn.textContent = "🎁 Analyze Chart (Free Trial)";
       } else {
-        el.innerHTML = `<span class="badge-err">🔒 Locked:</span> ${escapeHtml(check.reason)} • Token ယူရန် ဆက်သွယ်ရန် <strong>${escapeHtml(CONTACT_LABEL)}</strong>`;
+        el.innerHTML = `<span class="badge-err">🔒 0 Points</span> • Point ဝယ်ရန် <strong>${escapeHtml(CONTACT_LABEL)}</strong>`;
+        analyzeBtn.textContent = "🔒 Out of Points (Buy Points)";
       }
+
       updateAnalyzeButtonState();
     }
 
     function updateAnalyzeButtonState() {
-      document.getElementById("analyzeBtn").disabled = !(hasValidAccess() && Boolean(base64Image));
+      document.getElementById("analyzeBtn").disabled = !(canRunAnalysis() && Boolean(base64Image));
     }
 
     function escapeHtml(s) {
@@ -1019,7 +1103,11 @@ Return ONLY valid JSON matching this exact schema:
       const params = new URLSearchParams(window.location.search);
       const queryToken = params.get("token");
       if (queryToken) {
-        localStorage.setItem("lin_user_token", queryToken.trim());
+        const res = parseAndVerifyPointToken(queryToken.trim());
+        if (res.valid) {
+          markTokenSigUsed(res.sig);
+          setUserPoints(getUserPoints() + res.points);
+        }
       }
 
       const savedTheme = localStorage.getItem("lin_theme") || "dark";
@@ -1027,7 +1115,6 @@ Return ONLY valid JSON matching this exact schema:
 
       document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
       document.getElementById("noteInput").value = localStorage.getItem("user_chart_note") || "";
-      document.getElementById("userTokenInput").value = localStorage.getItem("lin_user_token") || "";
       document.getElementById("calcBalance").value = localStorage.getItem("lin_calc_balance") || "500";
       document.getElementById("calcRiskPct").value = localStorage.getItem("lin_calc_risk") || "1";
 
@@ -1038,7 +1125,7 @@ Return ONLY valid JSON matching this exact schema:
 
     function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
     function openTokenModal() {
-      document.getElementById("userTokenInput").value = localStorage.getItem("lin_user_token") || "";
+      document.getElementById("userTokenInput").value = "";
       document.getElementById("tokenModal").classList.add("open");
     }
     function openAdminModal() {
@@ -1062,15 +1149,16 @@ Return ONLY valid JSON matching this exact schema:
 
     function activateUserToken() {
       const tok = document.getElementById("userTokenInput").value.trim();
-      const check = verifyUserToken(tok);
+      const check = parseAndVerifyPointToken(tok);
       if (!check.valid) {
-        alert(`Token မအောင်မြင်ပါ: ${check.reason}\nToken ယူရန် ဆက်သွယ်ရန် — ${CONTACT_LABEL}`);
+        alert(`Token မအောင်မြင်ပါ: ${check.reason}\nPoint ဝယ်ယူရန် ဆက်သွယ်ရန် — ${CONTACT_LABEL}`);
         return;
       }
-      localStorage.setItem("lin_user_token", tok);
-      refreshAccessUI();
+      markTokenSigUsed(check.sig);
+      const nextPts = getUserPoints() + check.points;
+      setUserPoints(nextPts);
       closeModal("tokenModal");
-      alert(`Token အသုံးပြုခွင့် ရရှိပါပြီ (${check.remDays} ရက် ကျန်ပါသည်)`);
+      alert(`+${check.points} Points ထည့်သွင်းပြီးပါပြီ (လက်ကျန်: ${nextPts} Points)`);
     }
 
     function unlockAdmin() {
@@ -1092,19 +1180,18 @@ Return ONLY valid JSON matching this exact schema:
       refreshAccessUI();
     }
 
-    function generateUserToken() {
-      const label = document.getElementById("genUserLabel").value.trim() || "VIP User";
-      const days = Number(document.getElementById("genDays").value || 7);
-      const token = createSignedToken(label, days);
+    function generatePointToken() {
+      const label = document.getElementById("genUserLabel").value.trim() || "Member";
+      const pts = parseInt(document.getElementById("genPoints").value || "10", 10);
+      const token = createPointToken(label, pts);
       lastGeneratedToken = token;
-      const expDate = new Date(Date.now() + days * 86400000).toLocaleDateString();
-      document.getElementById("generatedTokenBox").textContent = `${token}  (User: ${label} | ${days}d | Exp: ${expDate})`;
+      document.getElementById("generatedTokenBox").textContent = `${token}  (User: ${label} | +${pts} Points)`;
     }
 
     function copyGeneratedToken() {
       if (!lastGeneratedToken) return;
       navigator.clipboard.writeText(lastGeneratedToken);
-      alert("Token Copy ကူးပြီးပါပြီ");
+      alert("Point Token Copy ကူးပြီးပါပြီ");
     }
 
     function setPreviewDataUrl(dataUrl, mime) {
@@ -1214,6 +1301,23 @@ Return ONLY valid JSON matching this exact schema:
       ].join("\n");
       navigator.clipboard.writeText(msg);
       alert("Full Signal Copy ကူးပြီးပါပြီ ✓");
+    }
+
+    function sendSignalToBot(target) {
+      if (!lastSignalData) {
+        alert("အရင် Chart ကို Analyze လုပ်ပေးပါ။");
+        return;
+      }
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (!tg || typeof tg.sendData !== "function") {
+        alert("Telegram Mini App (Keyboard Button) ထဲမှ ဖွင့်ထားမှ Bot ဆီ တိုက်ရိုက်ပို့နိုင်ပါမည်။");
+        return;
+      }
+      tg.sendData(JSON.stringify({
+        action: "publish_signal",
+        target: target,
+        signal: lastSignalData
+      }));
     }
 
     function saveSignalToHistory(data) {
@@ -1370,9 +1474,8 @@ Return ONLY valid JSON matching this exact schema:
     }
 
     async function analyzeChart() {
-      if (!hasValidAccess()) {
-        const tokenCheck = verifyUserToken(localStorage.getItem("lin_user_token") || "");
-        alert(`Access Token လိုအပ်ပါသည်: ${tokenCheck.reason}\nToken ယူရန် ဆက်သွယ်ရန် — ${CONTACT_LABEL}`);
+      if (!canRunAnalysis()) {
+        alert(`Point လက်ကျန် မရှိတော့ပါ (Free Trial 1 ကြိမ်လည်း အသုံးပြုပြီးပါပြီ)။\nPoint ဝယ်ယူရန် ဆက်သွယ်ရန် — ${CONTACT_LABEL}`);
         openTokenModal();
         return;
       }
@@ -1408,13 +1511,21 @@ Return ONLY valid JSON matching this exact schema:
 
         const raw = json.candidates[0].content.parts[0].text;
         const data = JSON.parse(raw);
+
+        if (!isAdminActive()) {
+          if (getUserPoints() > 0) {
+            setUserPoints(getUserPoints() - 1);
+          } else if (hasFreeTrialAvailable()) {
+            markFreeTrialUsed();
+          }
+        }
+
         applySignalToUI(data, true);
       } catch (err) {
         alert("Error: " + err.message);
       } finally {
-        btn.disabled = false;
-        btn.textContent = "✨ Analyze Chart";
-        updateAnalyzeButtonState();
+        refreshAccessUI();
+        btn.disabled = !(canRunAnalysis() && Boolean(base64Image));
       }
     }
   </script>
