@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Lin Chart AI • ICT/SMC Analyzer</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --bull-bg: #dcfce7;
+      --bull-text: #166534;
+      --bear-bg: #fee2e2;
+      --bear-text: #991b1b;
+      --neutral-bg: #f3f4f6;
+      --neutral-text: #374151;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 16px 16px 88px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .topbar h1 { font-size: 18px; font-weight: 700; margin: 0; }
+    .settings-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(17, 24, 39, 0.05);
+      margin-bottom: 14px;
+    }
+
+    .preview-box {
+      width: 100%;
+      height: 190px;
+      border-radius: 14px;
+      border: 2px dashed #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #0f172a;
+    }
+    .placeholder-text {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    .status-caption {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 12px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .btn-secondary {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-analyze {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-analyze:active { background: var(--primary-dark); }
+    .btn-analyze:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .result-group { margin-bottom: 12px; }
+    .result-label { font-size: 12px; color: var(--muted); margin-bottom: 3px; font-weight: 500; }
+    .result-value { font-size: 15px; font-weight: 700; color: var(--text); }
+
+    .signal-banner {
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0 14px;
+    }
+    .signal-banner.bullish { background: var(--bull-bg); color: var(--bull-text); }
+    .signal-banner.bearish { background: var(--bear-bg); color: var(--bear-text); }
+    .signal-banner.neutral { background: var(--neutral-bg); color: var(--neutral-text); }
+    .signal-banner .result-label { color: inherit; opacity: 0.85; }
+    .signal-banner .result-value { color: inherit; font-size: 16px; }
+
+    .copy-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .reason-text {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #374151;
+      margin: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 380px;
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 16px; }
+    .modal input, .modal textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 13px; margin-bottom: 10px;
+    }
+    .brand-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <h1>Chart AI Analysis</h1>
+      <button class="settings-btn" onclick="openSettings()">⚙️ API Key</button>
+    </div>
+
+    <div class="card">
+      <div class="preview-box" id="previewBox">
+        <div class="placeholder-text" id="placeholderText">
+          📊 Chart ပုံကို ဖုန်းကင်မရာဖြင့် ရိုက်ပါ သို့မဟုတ် Gallery မှ ရွေးပါ
+        </div>
+        <img id="chartImg" style="display:none;" alt="Chart preview" />
+      </div>
+
+      <div class="status-caption" id="statusCaption">Upload or capture chart to get started</div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="clearImage()">🗑️ Delete</button>
+        <button class="btn-secondary" onclick="document.getElementById('cameraInput').click()">📷 Camera</button>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <button class="btn-secondary" style="width:100%;" onclick="document.getElementById('galleryInput').click()">🖼️ Choose Chart Screenshot</button>
+      </div>
+
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)" />
+      <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleFile(event)" />
+
+      <button class="btn-analyze" id="analyzeBtn" onclick="analyzeChart()" disabled>✨ Analyze Chart</button>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none;">
+      <div class="result-group">
+        <div class="result-label">Pair</div>
+        <div class="result-value" id="resPair">XAUUSD</div>
+      </div>
+
+      <div class="result-group">
+        <div class="result-label">Timeframe</div>
+        <div class="result-value" id="resTimeframe">1H / 15m</div>
+      </div>
+
+      <div class="signal-banner bullish" id="signalBanner">
+        <div class="result-label">Signal</div>
+        <div class="result-value" id="resSignal">Bullish Trend (Buy Limit)</div>
+      </div>
+
+      <div class="result-group">
+        <div class="result-label">Entry Area (Tap to copy)</div>
+        <div class="result-value"><span class="copy-pill" id="resEntry" onclick="copyText(this)">-</span></div>
+      </div>
+
+      <div class="result-group">
+        <div class="result-label">Stop Loss (Tap to copy)</div>
+        <div class="result-value"><span class="copy-pill" id="resSL" onclick="copyText(this)">-</span></div>
+      </div>
+
+      <div class="result-group">
+        <div class="result-label">Take Profit (Tap to copy)</div>
+        <div class="result-value"><span class="copy-pill" id="resTP" onclick="copyText(this)">-</span></div>
+      </div>
+
+      <div class="result-group" style="margin-bottom:0;">
+        <div class="result-label">Reason (ICT / SMC Analysis)</div>
+        <p class="reason-text" id="resReason">-</p>
+      </div>
+    </div>
+
+    <div class="brand-footer">✨ Lin Technology &lt; Admin Lin &gt;</div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>Gemini API Settings</h3>
+      <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key here..." />
+      <textarea id="noteInput" rows="2" placeholder="Optional note (e.g., Find Buy limit / Sell limit on 15m)"></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-secondary" onclick="closeSettings()">Cancel</button>
+        <button class="btn-analyze" style="width:auto; padding:10px 16px;" onclick="saveSettings()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let base64Image = null;
+    let imageMime = "image/jpeg";
+
+    const SYSTEM_PROMPT = `You are an ICT/SMC chart analysis assistant. Read the provided trading chart image accurately (symbol, timeframe, price scale, structure, BOS/CHoCH, FVG/IFVG, liquidity sweeps).
+Return ONLY valid JSON with these exact keys:
+{
+  "pair": "e.g. XAUUSD or BTCUSD",
+  "timeframe": "e.g. 1H, 15m, 5m",
+  "bias": "bullish | bearish | neutral",
+  "signal_title": "e.g. Bullish Trend (Buy Limit) or Bearish Trend (Sell Limit) or Wait / No Clear Setup",
+  "entry_area": "e.g. 3648.00 - 3652.00",
+  "stop_loss": "e.g. 3638.50",
+  "take_profit": "e.g. 3670.00 - 3684.00",
+  "reason": "Clear 2-4 sentence ICT/SMC explanation referencing BOS, liquidity sweep, and FVG/IFVG levels visible on the chart."
+}`;
+
+    window.onload = () => {
+      document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
+      document.getElementById("noteInput").value = localStorage.getItem("user_chart_note") || "";
+      if (!localStorage.getItem("gemini_api_key")) openSettings();
+    };
+
+    function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+    function saveSettings() {
+      localStorage.setItem("gemini_api_key", document.getElementById("apiKeyInput").value.trim());
+      localStorage.setItem("user_chart_note", document.getElementById("noteInput").value.trim());
+      closeSettings();
+    }
+
+    function handleFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      imageMime = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        base64Image = dataUrl.split(",")[1];
+        const img = document.getElementById("chartImg");
+        img.src = dataUrl;
+        img.style.display = "block";
+        document.getElementById("placeholderText").style.display = "none";
+        document.getElementById("statusCaption").textContent = "Chart ready for analysis";
+        document.getElementById("analyzeBtn").disabled = false;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      base64Image = null;
+      document.getElementById("chartImg").style.display = "none";
+      document.getElementById("placeholderText").style.display = "block";
+      document.getElementById("statusCaption").textContent = "Upload or capture chart to get started";
+      document.getElementById("analyzeBtn").disabled = true;
+      document.getElementById("resultCard").style.display = "none";
+    }
+
+    function copyText(el) {
+      navigator.clipboard.writeText(el.textContent);
+      const old = el.textContent;
+      el.textContent = "Copied! ✓";
+      setTimeout(() => (el.textContent = old), 900);
+    }
+
+    async function analyzeChart() {
+      const apiKey = localStorage.getItem("gemini_api_key");
+      if (!apiKey) { openSettings(); return; }
+      if (!base64Image) return;
+
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Analyzing Chart...";
+
+      const extraNote = localStorage.getItem("user_chart_note") || "Find Buy limit / Sell limit setup based on ICT/SMC.";
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents: [{
+                parts: [
+                  { text: extraNote },
+                  { inlineData: { mimeType: imageMime, data: base64Image } }
+                ]
+              }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.2
+              }
+            })
+          }
+        );
+
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error?.message || "API request failed");
+
+        const raw = json.candidates[0].content.parts[0].text;
+        const data = JSON.parse(raw);
+
+        document.getElementById("resPair").textContent = data.pair || "XAUUSD";
+        document.getElementById("resTimeframe").textContent = data.timeframe || "-";
+        document.getElementById("resSignal").textContent = data.signal_title || "-";
+        document.getElementById("resEntry").textContent = data.entry_area || "-";
+        document.getElementById("resSL").textContent = data.stop_loss || "-";
+        document.getElementById("resTP").textContent = data.take_profit || "-";
+        document.getElementById("resReason").textContent = data.reason || "-";
+
+        const banner = document.getElementById("signalBanner");
+        banner.className = "signal-banner " + (data.bias === "bullish" ? "bullish" : data.bias === "bearish" ? "bearish" : "neutral");
+
+        document.getElementById("resultCard").style.display = "block";
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Analyze Chart";
+      }
+    }
+  </script>
+</body>
+</html>
