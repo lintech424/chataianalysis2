@@ -249,6 +249,16 @@
       font-weight: 800;
     }
 
+    .conf-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
     .meta-pills {
       display: flex;
       flex-wrap: wrap;
@@ -707,7 +717,7 @@
   <!-- Admin Point Generator Modal -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal">
-      <h3>👑 Admin Panel (Unlimited Points)</h3>
+      <h3>👑 Admin Panel (Custom Points)</h3>
       <div id="adminAuthBox">
         <input type="password" id="adminPassInput" placeholder="Enter Admin Passcode..." />
         <div style="display:flex; gap:8px; justify-content:flex-end;">
@@ -725,13 +735,24 @@
         <input type="text" id="genUserLabel" placeholder="e.g. Member 01" />
 
         <label class="metric-label">Points Pack (ရောင်းချမည့် Point အရေအတွက်)</label>
-        <select id="genPoints">
+        <select id="genPoints" onchange="toggleCustomPointsInput()">
           <option value="5">5 Points</option>
           <option value="10" selected>10 Points</option>
           <option value="25">25 Points</option>
           <option value="50">50 Points</option>
           <option value="100">100 Points</option>
+          <option value="custom">✏️ Custom Points</option>
         </select>
+
+        <input
+          type="number"
+          id="genCustomPoints"
+          placeholder="Enter custom points (e.g. 15, 30, 200)"
+          min="1"
+          max="100000"
+          step="1"
+          style="display:none;"
+        />
 
         <button class="btn-analyze" style="margin-bottom:10px;" onclick="generatePointToken()">💎 Generate Point Token</button>
 
@@ -762,6 +783,8 @@
     const ADMIN_PASSCODE = "LINADMIN2026";
     const TOKEN_SECRET_SALT = "LIN_TECH_XAU_2026";
     const CONTACT_LABEL = "@linwathan < Lin Technology >";
+    const BACKEND_API_URL = ""; // ဥပမာ "https://your-backend.example.com" (လွတ်ထားရင် local mode ဖြင့် အလုပ်လုပ်မည်)
+
     const HISTORY_KEY = "lin_signal_history_v2";
     const POINTS_KEY = "lin_user_points_v1";
     const USED_TOKEN_SIGS_KEY = "lin_used_token_sigs_v1";
@@ -772,6 +795,7 @@
     let executionMode = "auto";
     let lastGeneratedToken = "";
     let lastSignalData = null;
+    let backendSynced = false;
 
     const BASE_SYSTEM_PROMPT = `You are a senior institutional ICT & Smart Money Concepts (SMC) chart analyst specializing in XAUUSD (15m/1H), Forex, Indices, and Crypto.
 Inspect the uploaded chart image rigorously and provide actionable, structurally valid trade setups—especially Pullback Limit entries when price has completed an expansion move.
@@ -810,6 +834,32 @@ Return ONLY valid JSON matching this exact schema:
   "confluences": ["e.g. SSL Sweep", "Bullish BOS", "15m Discount FVG", "Pullback Limit"],
   "reason": "Concise 3-4 sentence institutional explanation detailing structure break, why a pullback limit into the FVG/OB is optimal, SL invalidation, and TP1-TP3 targets."
 }`;
+
+    function getTelegramUserId() {
+      try {
+        const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
+          ? window.Telegram.WebApp.initDataUnsafe.user
+          : null;
+        return u && u.id ? Number(u.id) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getEffectiveUserId() {
+      const tgUid = getTelegramUserId();
+      if (tgUid) return `tg_${tgUid}`;
+      let devId = localStorage.getItem("lin_fallback_uid");
+      if (!devId) {
+        devId = "web_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("lin_fallback_uid", devId);
+      }
+      return devId;
+    }
+
+    function hasBackendUrl() {
+      return Boolean(BACKEND_API_URL && BACKEND_API_URL.trim().startsWith("http"));
+    }
 
     function parseNumericPrice(val) {
       if (val === null || val === undefined) return NaN;
@@ -1021,6 +1071,25 @@ Return ONLY valid JSON matching this exact schema:
       }
     }
 
+    async function syncPointsFromBackend() {
+      if (!hasBackendUrl()) return;
+      try {
+        const res = await fetch(`${BACKEND_API_URL.replace(/\/$/, "")}/api/status`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: getEffectiveUserId() })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        backendSynced = true;
+        localStorage.setItem(POINTS_KEY, String(Number(data.points || 0)));
+        localStorage.setItem(FREE_TRIAL_USED_KEY, data.free_trial_available ? "false" : "true");
+        refreshAccessUI();
+      } catch (e) {
+        backendSynced = false;
+      }
+    }
+
     function canRunAnalysis() {
       if (isAdminActive()) return true;
       if (getUserPoints() >= 1) return true;
@@ -1047,16 +1116,17 @@ Return ONLY valid JSON matching this exact schema:
 
       const pts = getUserPoints();
       const freeLeft = hasFreeTrialAvailable();
+      const syncTag = backendSynced ? " • DB Sync" : "";
 
       if (pts > 0) {
         const warn = pts <= 2 ? " • ⚠️ Point နည်းနေပါပြီ" : "";
-        el.innerHTML = `<span class="badge-ok">💎 ${pts} Points</span> • 1 Analysis = 1 Point${warn}`;
+        el.innerHTML = `<span class="badge-ok">💎 ${pts} Points</span> • 1 Analysis = 1 Point${warn}${syncTag}`;
         analyzeBtn.textContent = "✨ Analyze Chart (1 Point)";
       } else if (freeLeft) {
-        el.innerHTML = `<span class="badge-ok">🎁 Free Trial (1 Left)</span> • ပထမဆုံး 1 ကြိမ် အခမဲ့ စမ်းသုံးနိုင်သည်`;
+        el.innerHTML = `<span class="badge-ok">🎁 Free Trial (1 Left)</span> • ပထမဆုံး 1 ကြိမ် အခမဲ့ စမ်းသုံးနိုင်သည်${syncTag}`;
         analyzeBtn.textContent = "🎁 Analyze Chart (Free Trial)";
       } else {
-        el.innerHTML = `<span class="badge-err">🔒 0 Points</span> • Point ဝယ်ရန် <strong>${escapeHtml(CONTACT_LABEL)}</strong>`;
+        el.innerHTML = `<span class="badge-err">🔒 0 Points</span> • Point ဝယ်ရန် <strong>${escapeHtml(CONTACT_LABEL)}</strong>${syncTag}`;
         analyzeBtn.textContent = "🔒 Out of Points (Buy Points)";
       }
 
@@ -1094,11 +1164,21 @@ Return ONLY valid JSON matching this exact schema:
       document.getElementById("tabInstant").classList.toggle("active", mode === "market");
     }
 
-    window.onload = () => {
+    window.onload = async () => {
       if (window.Telegram && window.Telegram.WebApp) {
         window.Telegram.WebApp.ready();
         window.Telegram.WebApp.expand();
       }
+
+      const savedTheme = localStorage.getItem("lin_theme") || "dark";
+      applyTheme(savedTheme);
+
+      document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
+      document.getElementById("noteInput").value = localStorage.getItem("user_chart_note") || "";
+      document.getElementById("calcBalance").value = localStorage.getItem("lin_calc_balance") || "500";
+      document.getElementById("calcRiskPct").value = localStorage.getItem("lin_calc_risk") || "1";
+
+      await syncPointsFromBackend();
 
       const params = new URLSearchParams(window.location.search);
       const queryToken = params.get("token");
@@ -1109,14 +1189,6 @@ Return ONLY valid JSON matching this exact schema:
           setUserPoints(getUserPoints() + res.points);
         }
       }
-
-      const savedTheme = localStorage.getItem("lin_theme") || "dark";
-      applyTheme(savedTheme);
-
-      document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
-      document.getElementById("noteInput").value = localStorage.getItem("user_chart_note") || "";
-      document.getElementById("calcBalance").value = localStorage.getItem("lin_calc_balance") || "500";
-      document.getElementById("calcRiskPct").value = localStorage.getItem("lin_calc_risk") || "1";
 
       refreshAccessUI();
       renderHistory();
@@ -1147,13 +1219,38 @@ Return ONLY valid JSON matching this exact schema:
       closeModal("settingsModal");
     }
 
-    function activateUserToken() {
+    async function activateUserToken() {
       const tok = document.getElementById("userTokenInput").value.trim();
       const check = parseAndVerifyPointToken(tok);
       if (!check.valid) {
         alert(`Token မအောင်မြင်ပါ: ${check.reason}\nPoint ဝယ်ယူရန် ဆက်သွယ်ရန် — ${CONTACT_LABEL}`);
         return;
       }
+
+      if (hasBackendUrl()) {
+        try {
+          const res = await fetch(`${BACKEND_API_URL.replace(/\/$/, "")}/api/redeem`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: getEffectiveUserId(), token: tok })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            alert(data.detail || "Backend redeem failed");
+            return;
+          }
+          backendSynced = true;
+          localStorage.setItem(POINTS_KEY, String(Number(data.points || 0)));
+          localStorage.setItem(FREE_TRIAL_USED_KEY, data.free_trial_available ? "false" : "true");
+          refreshAccessUI();
+          closeModal("tokenModal");
+          alert(`+${data.added_points} Points ထည့်သွင်းပြီးပါပြီ (လက်ကျန်: ${data.points} Points)`);
+          return;
+        } catch (e) {
+          console.warn("Backend redeem fallback to local:", e);
+        }
+      }
+
       markTokenSigUsed(check.sig);
       const nextPts = getUserPoints() + check.points;
       setUserPoints(nextPts);
@@ -1180,9 +1277,31 @@ Return ONLY valid JSON matching this exact schema:
       refreshAccessUI();
     }
 
+    function toggleCustomPointsInput() {
+      const sel = document.getElementById("genPoints");
+      const customInp = document.getElementById("genCustomPoints");
+      if (!sel || !customInp) return;
+      customInp.style.display = sel.value === "custom" ? "block" : "none";
+      if (sel.value === "custom") customInp.focus();
+    }
+
+    function getSelectedAdminPoints() {
+      const selVal = document.getElementById("genPoints").value;
+      if (selVal === "custom") {
+        const raw = parseInt(document.getElementById("genCustomPoints").value, 10);
+        return Number.isNaN(raw) || raw < 1 ? null : raw;
+      }
+      const parsed = parseInt(selVal, 10);
+      return Number.isNaN(parsed) || parsed < 1 ? null : parsed;
+    }
+
     function generatePointToken() {
       const label = document.getElementById("genUserLabel").value.trim() || "Member";
-      const pts = parseInt(document.getElementById("genPoints").value || "10", 10);
+      const pts = getSelectedAdminPoints();
+      if (!pts) {
+        alert("ကျေးဇူးပြု၍ 1 ထက်ကြီးသော Point ဂဏန်း မှန်မှန်ကန်ကန် ထည့်ပါ။");
+        return;
+      }
       const token = createPointToken(label, pts);
       lastGeneratedToken = token;
       document.getElementById("generatedTokenBox").textContent = `${token}  (User: ${label} | +${pts} Points)`;
@@ -1513,10 +1632,32 @@ Return ONLY valid JSON matching this exact schema:
         const data = JSON.parse(raw);
 
         if (!isAdminActive()) {
-          if (getUserPoints() > 0) {
-            setUserPoints(getUserPoints() - 1);
-          } else if (hasFreeTrialAvailable()) {
-            markFreeTrialUsed();
+          let consumedOnServer = false;
+          if (hasBackendUrl()) {
+            try {
+              const cRes = await fetch(`${BACKEND_API_URL.replace(/\/$/, "")}/api/consume`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: getEffectiveUserId() })
+              });
+              if (cRes.ok) {
+                const cData = await cRes.json();
+                backendSynced = true;
+                localStorage.setItem(POINTS_KEY, String(Number(cData.points || 0)));
+                localStorage.setItem(FREE_TRIAL_USED_KEY, cData.free_trial_available ? "false" : "true");
+                consumedOnServer = true;
+              }
+            } catch (e) {
+              consumedOnServer = false;
+            }
+          }
+
+          if (!consumedOnServer) {
+            if (getUserPoints() > 0) {
+              setUserPoints(getUserPoints() - 1);
+            } else if (hasFreeTrialAvailable()) {
+              markFreeTrialUsed();
+            }
           }
         }
 
