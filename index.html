@@ -445,14 +445,14 @@
     <div class="card">
       <div class="mode-tabs">
         <button class="mode-tab active" id="tabBoth" onclick="setMode('auto')">Auto (Best Setup)</button>
-        <button class="mode-tab" id="tabLimit" onclick="setMode('limit')">Limit Order</button>
+        <button class="mode-tab" id="tabLimit" onclick="setMode('limit')">Pullback Limit</button>
         <button class="mode-tab" id="tabInstant" onclick="setMode('market')">Instant Buy/Sell</button>
       </div>
 
       <div class="preview-box" id="previewBox">
         <div class="placeholder-text" id="placeholderText">
           📊 Chart ပုံကို ဖုန်းကင်မရာဖြင့် ရိုက်ပါ သို့မဟုတ် Gallery မှ ရွေးပါ<br />
-          <small>ICT/SMC • Liquidity + FVG/OB + TP1/TP2/TP3</small>
+          <small>ICT/SMC • Pullback Limit + FVG/OB + TP1/TP2/TP3</small>
         </div>
         <img id="chartImg" style="display:none;" alt="Chart preview" />
       </div>
@@ -477,7 +477,7 @@
       <div class="result-header">
         <div>
           <span class="pair-title" id="resPair">XAUUSD</span>
-          <span style="font-size:12px; color:var(--muted); margin-left:6px;" id="resTimeframe">1H / 15m</span>
+          <span style="font-size:12px; color:var(--muted); margin-left:6px;" id="resTimeframe">15m</span>
         </div>
         <span class="conf-badge" id="resConfidence">Confidence: High</span>
       </div>
@@ -622,24 +622,22 @@
     let lastGeneratedToken = "";
     let lastSignalData = null;
 
-    const BASE_SYSTEM_PROMPT = `You are a senior institutional ICT & Smart Money Concepts (SMC) chart analyst specializing in XAUUSD, Forex, Indices, and Crypto.
-Inspect the uploaded chart image rigorously and only output high-probability, structurally valid trade setups.
+    const BASE_SYSTEM_PROMPT = `You are a senior institutional ICT & Smart Money Concepts (SMC) chart analyst specializing in XAUUSD (15m/1H), Forex, Indices, and Crypto.
+Inspect the uploaded chart image rigorously and provide actionable, structurally valid trade setups—especially Pullback Limit entries when price has completed an expansion move.
 
 ### ICT / SMC Analytical Protocol:
 1. **Market Structure & Bias**: Identify external/internal swing highs & lows, Break of Structure (BOS), Change of Character (CHoCH / MSS), and overall directional bias (bullish, bearish, or neutral).
-2. **Liquidity & Dealing Range**: Locate Buy-Side Liquidity (BSL), Sell-Side Liquidity (SSL), Equal Highs/Lows (EQH/EQL), and determine whether current price is in Premium (>50%) or Discount (<50%).
-   - Only take Longs in Discount after SSL sweep or bullish BOS/MSS + FVG/OB.
-   - Only take Shorts in Premium after BSL sweep or bearish BOS/MSS + FVG/OB.
-3. **Execution Classification (Limit vs. Instant Market)**:
-   - **Buy Limit / Sell Limit**: Choose when current price has NOT yet tapped the unmitigated POI (FVG, IFVG, Breaker Block, or Order Block) so the trader sets a pending limit order at the optimal pullback zone.
-   - **Instant Buy / Instant Sell**: Choose ONLY when price is ALREADY inside/rejecting a confirmed POI with visible displacement/rejection candle and clean room to TP1 (at least 1:1.5 R:R).
-   - **No Trade**: Choose if price is trapped in mid-range chop, lacks clear BOS/CHoCH, or offers < 1:1.5 R:R to structural targets.
+2. **Liquidity & Dealing Range**: Locate Buy-Side Liquidity (BSL), Sell-Side Liquidity (SSL), Equal Highs/Lows (EQH/EQL), and determine whether the entry POI sits in Discount (<50% for Longs) or Premium (>50% for Shorts).
+3. **Pullback Limit vs. Instant Market Execution**:
+   - **Buy Limit / Sell Limit (Pullback Limit)**: Whenever price has already made an impulsive expansion leg (BOS/MSS) and is currently extended away from the Point of Interest, DO NOT just return "No Trade"—instead, locate the newly formed or unmitigated Discount/Premium Fair Value Gap (FVG), Inversion FVG (IFVG), Breaker Block, or Order Block left behind by that expansion leg and output a **Buy Limit** or **Sell Limit** at that pullback zone.
+   - **Instant Buy / Instant Sell**: Choose ONLY when current price is ALREADY tapping/rejecting a valid POI with visible displacement/rejection candle and clean room to TP1.
+   - **No Trade**: Reserve ONLY for completely directionless/choppy consolidation with no clear BOS/CHoCH, no identifiable FVG/OB POI, or when R:R to TP2 is below 1:1.5.
 4. **Stop Loss & 3-Tier Take Profit (TP1, TP2, TP3)**:
    - Extract exact numeric price levels visible on the chart's right-hand price axis. Never invent prices off the visible scale.
    - **Stop Loss**: Place strictly beyond the structural swing low/high or POI invalidation wick (with realistic buffer).
-   - **TP1**: Conservative target at nearest internal liquidity / 1:1.5 R:R level.
-   - **TP2**: Main structural target at opposing swing high/low / major FVG fill (minimum 1:2 to 1:3 R:R).
-   - **TP3**: Extended runner target at external BSL/SSL liquidity pool.
+   - **TP1**: Conservative target at nearest internal liquidity / ~1:1.2 R:R level (for partial close & breakeven).
+   - **TP2**: Main structural target at opposing swing high/low / major FVG fill (minimum 1:2.0 R:R).
+   - **TP3**: Extended runner target at external BSL/SSL liquidity pool (1:3.0+ R:R).
 
 Return ONLY valid JSON matching this exact schema:
 {
@@ -649,14 +647,14 @@ Return ONLY valid JSON matching this exact schema:
   "confidence": "High | Medium | Low",
   "dealing_range": "Discount | Premium | Equilibrium",
   "execution_mode": "Buy Limit | Sell Limit | Instant Buy | Instant Sell | No Trade",
-  "signal_title": "e.g. Bullish Displacement + FVG Pullback",
-  "entry_price": "exact numeric price or tight zone e.g. 3648.50 or 3648.00 - 3650.00",
-  "stop_loss": "exact numeric price e.g. 3641.00",
-  "tp1": "exact numeric price e.g. 3660.00",
-  "tp2": "exact numeric price e.g. 3672.00",
-  "tp3": "exact numeric price e.g. 3685.00",
-  "confluences": ["e.g. SSL Sweep", "Bullish MSS", "15m FVG", "Discount Zone"],
-  "reason": "Concise 3-4 sentence institutional explanation detailing liquidity sweep, BOS/MSS, POI entry, SL invalidation, and TP1-TP3 targets."
+  "signal_title": "e.g. Strong Bullish Displacement + 15m FVG Pullback",
+  "entry_price": "exact numeric price or tight zone e.g. 3705.00 - 3710.00",
+  "stop_loss": "exact numeric price e.g. 3692.00",
+  "tp1": "exact numeric price e.g. 3725.00",
+  "tp2": "exact numeric price e.g. 3745.00",
+  "tp3": "exact numeric price e.g. 3770.00",
+  "confluences": ["e.g. SSL Sweep", "Bullish BOS", "15m Discount FVG", "Pullback Limit"],
+  "reason": "Concise 3-4 sentence institutional explanation detailing structure break, why a pullback limit into the FVG/OB is optimal, SL invalidation, and TP1-TP3 targets."
 }`;
 
     function parseNumericPrice(val) {
@@ -982,12 +980,12 @@ Return ONLY valid JSON matching this exact schema:
 
     function getModeInstruction() {
       if (executionMode === "limit") {
-        return "MODE: LIMIT ORDER ONLY. Find the highest-probability pending Buy Limit or Sell Limit at an unmitigated FVG/IFVG/Order Block in Discount/Premium. If no clean pullback zone exists, return 'No Trade'.";
+        return "MODE: PULLBACK LIMIT ORDER ONLY. Identify the dominant directional bias (BOS/CHoCH) and ALWAYS locate the best unmitigated Discount/Premium FVG, IFVG, Breaker Block, or Order Block for a pending Buy Limit or Sell Limit pullback entry—even if price has just completed an expansion move. Only return 'No Trade' if the market is completely sideways with zero directional structure.";
       }
       if (executionMode === "market") {
-        return "MODE: INSTANT MARKET EXECUTION ONLY. Evaluate whether an Instant Buy or Instant Sell is valid RIGHT NOW at current price based on confirmed POI reaction + displacement + >= 1:1.5 R:R to TP1; otherwise return 'No Trade'.";
+        return "MODE: INSTANT MARKET EXECUTION ONLY. Evaluate whether an Instant Buy or Instant Sell is valid RIGHT NOW at current price based on confirmed POI reaction + displacement + >= 1:1.2 R:R to TP1; otherwise return 'No Trade'.";
       }
-      return "MODE: AUTO BEST SETUP. Compare pending Limit Order vs. Instant Market Buy/Sell and select whichever offers cleaner structure, liquidity confluence, and >= 1:2 R:R.";
+      return "MODE: AUTO BEST SETUP (PULLBACK LIMIT PRIORITY). If current price is inside a confirmed POI with rejection/displacement, output Instant Buy/Sell. If price has already expanded away from the POI, locate the newly formed Discount/Premium FVG or Order Block and output a Pullback Buy Limit or Sell Limit setup rather than No Trade.";
     }
 
     async function callGeminiWithRetry(apiKey, payload) {
@@ -1048,7 +1046,7 @@ Return ONLY valid JSON matching this exact schema:
 
       const btn = document.getElementById("analyzeBtn");
       btn.disabled = true;
-      btn.textContent = "⏳ Analyzing ICT/SMC Structure...";
+      btn.textContent = "⏳ Analyzing Pullback & Structure...";
 
       const userNote = localStorage.getItem("user_chart_note") || "";
       const promptText = `${getModeInstruction()}\n${userNote ? "Additional user note: " + userNote : ""}`;
