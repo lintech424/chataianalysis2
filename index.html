@@ -71,7 +71,7 @@
       max-width: 460px;
       min-height: 100vh;
       background: var(--bg);
-      padding: 16px 16px 92px;
+      padding: 16px 16px 96px;
     }
 
     .topbar {
@@ -121,6 +121,7 @@
 
     .badge-admin { color: var(--gold); font-weight: 700; }
     .badge-ok { color: var(--primary); font-weight: 700; }
+    .badge-warn { color: var(--gold); font-weight: 700; }
     .badge-err { color: var(--danger); font-weight: 700; }
 
     .card {
@@ -201,12 +202,19 @@
       margin-bottom: 10px;
     }
 
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
     .btn-secondary {
       background: var(--card-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px;
-      font-size: 13px;
+      padding: 10px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--text);
       cursor: pointer;
@@ -233,7 +241,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .pair-title {
@@ -241,13 +249,21 @@
       font-weight: 800;
     }
 
-    .conf-badge {
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .meta-pill {
       font-size: 11px;
       font-weight: 700;
       padding: 4px 9px;
       border-radius: 999px;
       background: var(--pill-bg);
       border: 1px solid var(--border);
+      color: var(--text);
     }
 
     .signal-banner {
@@ -336,6 +352,49 @@
       margin-top: 2px;
     }
 
+    .calc-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .calc-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+      margin-bottom: 8px;
+    }
+
+    .calc-inputs input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .calc-output {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .lot-highlight {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
     .confluence-tags {
       display: flex;
       flex-wrap: wrap;
@@ -367,6 +426,34 @@
       color: var(--text);
       margin: 0;
     }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .history-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .history-item {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-item:last-child { margin-bottom: 0; }
 
     .modal-backdrop {
       position: fixed;
@@ -451,20 +538,22 @@
 
       <div class="preview-box" id="previewBox">
         <div class="placeholder-text" id="placeholderText">
-          📊 Chart ပုံကို ဖုန်းကင်မရာဖြင့် ရိုက်ပါ သို့မဟုတ် Gallery မှ ရွေးပါ<br />
+          📊 Chart ပုံကို ဖုန်းကင်မရာဖြင့် ရိုက်ပါ၊ Gallery မှ ရွေးပါ သို့မဟုတ် Paste လုပ်ပါ<br />
           <small>ICT/SMC • Pullback Limit + FVG/OB + TP1/TP2/TP3</small>
         </div>
         <img id="chartImg" style="display:none;" alt="Chart preview" />
       </div>
 
-      <div class="status-caption" id="statusCaption">Upload or capture chart to get started</div>
+      <div class="status-caption" id="statusCaption">Upload, capture, or paste chart to get started</div>
 
       <div class="btn-row">
         <button class="btn-secondary" onclick="clearImage()">🗑️ Delete</button>
         <button class="btn-secondary" onclick="document.getElementById('cameraInput').click()">📷 Camera</button>
       </div>
-      <div style="margin-bottom: 12px;">
-        <button class="btn-secondary" style="width:100%;" onclick="document.getElementById('galleryInput').click()">🖼️ Choose Chart Screenshot</button>
+      <div class="btn-row-3">
+        <button class="btn-secondary" onclick="document.getElementById('galleryInput').click()">🖼️ Gallery</button>
+        <button class="btn-secondary" onclick="pasteFromClipboard()">📋 Paste</button>
+        <button class="btn-secondary" onclick="openSettings()">📝 Note</button>
       </div>
 
       <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)" />
@@ -480,6 +569,12 @@
           <span style="font-size:12px; color:var(--muted); margin-left:6px;" id="resTimeframe">15m</span>
         </div>
         <span class="conf-badge" id="resConfidence">Confidence: High</span>
+      </div>
+
+      <div class="meta-pills">
+        <span class="meta-pill" id="resSession">🕒 Session: -</span>
+        <span class="meta-pill" id="resRange">📍 Zone: -</span>
+        <span class="meta-pill" id="resInvalidation">⚠️ Invalidation: -</span>
       </div>
 
       <div class="signal-banner bullish" id="signalBanner">
@@ -504,8 +599,8 @@
           <div class="metric-value" id="resRR">-</div>
         </div>
         <div class="metric-box">
-          <div class="metric-label">📍 Zone / Dealing Range</div>
-          <div class="metric-value" id="resRange">-</div>
+          <div class="metric-label">📏 Risk Distance</div>
+          <div class="metric-value" id="resRiskDist">-</div>
         </div>
       </div>
 
@@ -528,6 +623,24 @@
         </div>
       </div>
 
+      <div class="calc-box">
+        <div class="metric-label">🧮 Risk / Lot Size Calculator</div>
+        <div class="calc-inputs">
+          <div>
+            <div class="metric-label">Balance ($)</div>
+            <input type="number" id="calcBalance" value="500" min="1" step="any" oninput="updateLotCalculator()" />
+          </div>
+          <div>
+            <div class="metric-label">Risk (%)</div>
+            <input type="number" id="calcRiskPct" value="1" min="0.1" max="50" step="0.1" oninput="updateLotCalculator()" />
+          </div>
+        </div>
+        <div class="calc-output">
+          <span style="color:var(--muted);" id="calcRiskUsd">Risk Amount: $5.00</span>
+          <span class="lot-highlight" id="calcLotResult">0.01 Lot</span>
+        </div>
+      </div>
+
       <div class="confluence-tags" id="confluenceTags"></div>
 
       <div class="reason-box">
@@ -535,7 +648,20 @@
         <p class="reason-text" id="resReason">-</p>
       </div>
 
-      <button class="btn-secondary" style="width:100%;" onclick="copyFullSignal()">📋 Copy Full Signal</button>
+      <div class="btn-row" style="margin-bottom:0;">
+        <button class="btn-secondary" onclick="copyShortSignal()">⚡ Copy Short</button>
+        <button class="btn-secondary" style="background:var(--primary); color:#fff; border-color:var(--primary);" onclick="copyFullSignal()">📋 Copy Full Signal</button>
+      </div>
+    </div>
+
+    <div class="card" id="historyCard">
+      <div class="history-header">
+        <h3 class="history-title">🕒 Recent Signal History</h3>
+        <button class="icon-btn" style="padding:4px 8px;" onclick="clearHistory()">Clear</button>
+      </div>
+      <div id="historyList">
+        <div class="placeholder-text" style="padding:10px 0;">No signal history yet.</div>
+      </div>
     </div>
 
     <div class="brand-footer">✨ Lin Technology &lt; Admin Lin &gt;</div>
@@ -615,6 +741,7 @@
     const ADMIN_PASSCODE = "LINADMIN2026";
     const TOKEN_SECRET_SALT = "LIN_TECH_XAU_2026";
     const CONTACT_LABEL = "@linwathan < Lin Technology >";
+    const HISTORY_KEY = "lin_signal_history_v2";
 
     let base64Image = null;
     let imageMime = "image/jpeg";
@@ -627,15 +754,16 @@ Inspect the uploaded chart image rigorously and provide actionable, structurally
 
 ### ICT / SMC Analytical Protocol:
 1. **Market Structure & Bias**: Identify external/internal swing highs & lows, Break of Structure (BOS), Change of Character (CHoCH / MSS), and overall directional bias (bullish, bearish, or neutral).
-2. **Liquidity & Dealing Range**: Locate Buy-Side Liquidity (BSL), Sell-Side Liquidity (SSL), Equal Highs/Lows (EQH/EQL), and determine whether the entry POI sits in Discount (<50% for Longs) or Premium (>50% for Shorts).
+2. **Session & Dealing Range**: Identify the likely session context if visible or infer standard session structure (Asian / London / New York / Overlap / Unclear), and determine whether the entry POI sits in Discount (<50% for Longs) or Premium (>50% for Shorts).
 3. **Pullback Limit vs. Instant Market Execution**:
-   - **Buy Limit / Sell Limit (Pullback Limit)**: Whenever price has already made an impulsive expansion leg (BOS/MSS) and is currently extended away from the Point of Interest, DO NOT just return "No Trade"—instead, locate the newly formed or unmitigated Discount/Premium Fair Value Gap (FVG), Inversion FVG (IFVG), Breaker Block, or Order Block left behind by that expansion leg and output a **Buy Limit** or **Sell Limit** at that pullback zone.
+   - **Buy Limit / Sell Limit (Pullback Limit)**: Whenever price has already made an impulsive expansion leg (BOS/MSS) and is currently extended away from the Point of Interest, locate the newly formed or unmitigated Discount/Premium Fair Value Gap (FVG), Inversion FVG (IFVG), Breaker Block, or Order Block left behind by that expansion leg and output a **Buy Limit** or **Sell Limit** at that pullback zone.
    - **Instant Buy / Instant Sell**: Choose ONLY when current price is ALREADY tapping/rejecting a valid POI with visible displacement/rejection candle and clean room to TP1.
    - **No Trade**: Reserve ONLY for completely directionless/choppy consolidation with no clear BOS/CHoCH, no identifiable FVG/OB POI, or when R:R to TP2 is below 1:1.5.
-4. **Stop Loss & 3-Tier Take Profit (TP1, TP2, TP3)**:
+4. **Stop Loss, Invalidation & 3-Tier Take Profit (TP1, TP2, TP3)**:
    - Extract exact numeric price levels visible on the chart's right-hand price axis. Never invent prices off the visible scale.
-   - **Stop Loss**: Place strictly beyond the structural swing low/high or POI invalidation wick (with realistic buffer).
-   - **TP1**: Conservative target at nearest internal liquidity / ~1:1.2 R:R level (for partial close & breakeven).
+   - **Stop Loss**: Place strictly beyond the structural swing low/high or POI invalidation wick.
+   - **Invalidation**: Specify exact price level or structural condition that invalidates the setup.
+   - **TP1**: Conservative target at nearest internal liquidity / ~1:1.2 R:R level.
    - **TP2**: Main structural target at opposing swing high/low / major FVG fill (minimum 1:2.0 R:R).
    - **TP3**: Extended runner target at external BSL/SSL liquidity pool (1:3.0+ R:R).
 
@@ -643,6 +771,7 @@ Return ONLY valid JSON matching this exact schema:
 {
   "pair": "e.g. XAUUSD",
   "timeframe": "e.g. 15m",
+  "session": "e.g. London / NY",
   "bias": "bullish | bearish | neutral",
   "confidence": "High | Medium | Low",
   "dealing_range": "Discount | Premium | Equilibrium",
@@ -650,6 +779,7 @@ Return ONLY valid JSON matching this exact schema:
   "signal_title": "e.g. Strong Bullish Displacement + 15m FVG Pullback",
   "entry_price": "exact numeric price or tight zone e.g. 3705.00 - 3710.00",
   "stop_loss": "exact numeric price e.g. 3692.00",
+  "invalidation": "e.g. Candle close below 3690.00",
   "tp1": "exact numeric price e.g. 3725.00",
   "tp2": "exact numeric price e.g. 3745.00",
   "tp3": "exact numeric price e.g. 3770.00",
@@ -668,6 +798,14 @@ Return ONLY valid JSON matching this exact schema:
       return parseFloat(matches[0]);
     }
 
+    function getRiskPoints(entryVal, slVal) {
+      const entry = parseNumericPrice(entryVal);
+      const sl = parseNumericPrice(slVal);
+      if (isNaN(entry) || isNaN(sl)) return NaN;
+      const diff = Math.abs(entry - sl);
+      return diff > 0 ? diff : NaN;
+    }
+
     function computeAccurateRR(entryVal, slVal, tpVal, bias) {
       const entry = parseNumericPrice(entryVal);
       const sl = parseNumericPrice(slVal);
@@ -683,6 +821,47 @@ Return ONLY valid JSON matching this exact schema:
       const reward = Math.abs(tp - entry);
       const rr = reward / risk;
       return `1:${rr.toFixed(2)}`;
+    }
+
+    function estimateLotSize(pair, balance, riskPct, riskPoints) {
+      if (isNaN(balance) || balance <= 0 || isNaN(riskPct) || riskPct <= 0 || isNaN(riskPoints) || riskPoints <= 0) {
+        return { riskUsd: 0, lotStr: "0.01 Lot" };
+      }
+      const riskUsd = balance * (riskPct / 100);
+      const p = (pair || "XAUUSD").toUpperCase();
+
+      let rawLot;
+      if (p.includes("XAU") || p.includes("GOLD") || p.includes("BTC")) {
+        // 1.00 lot = ~$100 per $1.00 move on XAUUSD
+        rawLot = riskUsd / (riskPoints * 100);
+      } else if (p.includes("JPY")) {
+        rawLot = riskUsd / (riskPoints * 1000);
+      } else {
+        rawLot = riskUsd / (riskPoints * 100000);
+      }
+
+      const clamped = Math.max(0.01, Math.min(50, Math.floor(rawLot * 100) / 100));
+      return {
+        riskUsd,
+        lotStr: `${clamped.toFixed(2)} Lot`
+      };
+    }
+
+    function updateLotCalculator() {
+      const balance = parseFloat(document.getElementById("calcBalance").value);
+      const riskPct = parseFloat(document.getElementById("calcRiskPct").value);
+      localStorage.setItem("lin_calc_balance", String(balance || 500));
+      localStorage.setItem("lin_calc_risk", String(riskPct || 1));
+
+      const riskPoints = lastSignalData ? lastSignalData.risk_points : NaN;
+      const pair = lastSignalData ? lastSignalData.pair : "XAUUSD";
+      const calc = estimateLotSize(pair, balance, riskPct, riskPoints);
+
+      document.getElementById("calcRiskUsd").textContent = `Risk Amount: $${calc.riskUsd.toFixed(2)}`;
+      document.getElementById("calcLotResult").textContent = isNaN(riskPoints) ? "0.01 Lot (Base)" : calc.lotStr;
+      if (lastSignalData) {
+        lastSignalData.calc_lot = calc.lotStr;
+      }
     }
 
     function isAdminActive() {
@@ -791,7 +970,9 @@ Return ONLY valid JSON matching this exact schema:
       const savedToken = localStorage.getItem("lin_user_token") || "";
       const check = verifyUserToken(savedToken);
       if (check.valid) {
-        el.innerHTML = `<span class="badge-ok">✅ Active (${escapeHtml(check.user)})</span> • ${check.remDays}d left (Exp: ${escapeHtml(check.expDate)})`;
+        const badgeClass = check.remDays <= 2 ? "badge-warn" : "badge-ok";
+        const warnText = check.remDays <= 2 ? " • ⚠️ သက်တမ်းကုန်ခါနီးပါပြီ" : "";
+        el.innerHTML = `<span class="${badgeClass}">✅ ${escapeHtml(check.user)}</span> • ${check.remDays}d left (Exp: ${escapeHtml(check.expDate)})${warnText}`;
       } else {
         el.innerHTML = `<span class="badge-err">🔒 Locked:</span> ${escapeHtml(check.reason)} • Token ယူရန် ဆက်သွယ်ရန် <strong>${escapeHtml(CONTACT_LABEL)}</strong>`;
       }
@@ -847,8 +1028,12 @@ Return ONLY valid JSON matching this exact schema:
       document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
       document.getElementById("noteInput").value = localStorage.getItem("user_chart_note") || "";
       document.getElementById("userTokenInput").value = localStorage.getItem("lin_user_token") || "";
+      document.getElementById("calcBalance").value = localStorage.getItem("lin_calc_balance") || "500";
+      document.getElementById("calcRiskPct").value = localStorage.getItem("lin_calc_risk") || "1";
 
       refreshAccessUI();
+      renderHistory();
+      updateLotCalculator();
     };
 
     function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
@@ -922,31 +1107,69 @@ Return ONLY valid JSON matching this exact schema:
       alert("Token Copy ကူးပြီးပါပြီ");
     }
 
+    function setPreviewDataUrl(dataUrl, mime) {
+      imageMime = mime || "image/jpeg";
+      base64Image = dataUrl.split(",")[1];
+      const img = document.getElementById("chartImg");
+      img.src = dataUrl;
+      img.style.display = "block";
+      document.getElementById("placeholderText").style.display = "none";
+      document.getElementById("statusCaption").textContent = "Chart ready for analysis";
+      updateAnalyzeButtonState();
+    }
+
     function handleFile(e) {
       const file = e.target.files[0];
       if (!file) return;
-      imageMime = file.type || "image/jpeg";
       const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = reader.result;
-        base64Image = dataUrl.split(",")[1];
-        const img = document.getElementById("chartImg");
-        img.src = dataUrl;
-        img.style.display = "block";
-        document.getElementById("placeholderText").style.display = "none";
-        document.getElementById("statusCaption").textContent = "Chart ready for analysis";
-        updateAnalyzeButtonState();
-      };
+      reader.onload = () => setPreviewDataUrl(reader.result, file.type);
       reader.readAsDataURL(file);
     }
 
+    async function pasteFromClipboard() {
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        alert("ဒီ Browser မှာ Clipboard Paste ခွင့်မပြုထားပါ၊ Gallery မှ ရွေးပေးပါ။");
+        return;
+      }
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imgType = item.types.find((t) => t.startsWith("image/"));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            const reader = new FileReader();
+            reader.onload = () => setPreviewDataUrl(reader.result, imgType);
+            reader.readAsDataURL(blob);
+            return;
+          }
+        }
+        alert("Clipboard ထဲမှာ ပုံမရှိပါ။");
+      } catch (err) {
+        alert("Clipboard ဖတ်မရပါ: " + err.message);
+      }
+    }
+
+    document.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const it of items) {
+        if (it.type && it.type.startsWith("image/")) {
+          const file = it.getAsFile();
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = () => setPreviewDataUrl(reader.result, file.type);
+            reader.readAsDataURL(file);
+          }
+          break;
+        }
+      }
+    });
+
     function clearImage() {
       base64Image = null;
-      lastSignalData = null;
       document.getElementById("chartImg").style.display = "none";
       document.getElementById("placeholderText").style.display = "block";
-      document.getElementById("statusCaption").textContent = "Upload or capture chart to get started";
-      document.getElementById("resultCard").style.display = "none";
+      document.getElementById("statusCaption").textContent = "Upload, capture, or paste chart to get started";
       updateAnalyzeButtonState();
     }
 
@@ -959,23 +1182,140 @@ Return ONLY valid JSON matching this exact schema:
       setTimeout(() => (el.textContent = txt), 900);
     }
 
+    function copyShortSignal() {
+      if (!lastSignalData) return;
+      const d = lastSignalData;
+      const msg = [
+        `📊 ${d.pair || "XAUUSD"} (${d.timeframe || "-"}) | ${d.execution_mode || "NO TRADE"}`,
+        `🎯 Entry: ${d.entry_price || "-"} | 🛑 SL: ${d.stop_loss || "-"}`,
+        `✅ TP1: ${d.tp1 || "-"} | TP2: ${d.tp2 || "-"} | TP3: ${d.tp3 || "-"}`,
+        `⚖️ R:R: ${d.calc_rr2 || "-"} | 🧮 ${d.calc_lot || "0.01 Lot"}`,
+        `✨ Lin Technology < Admin Lin >`
+      ].join("\n");
+      navigator.clipboard.writeText(msg);
+      alert("Short Signal Copy ကူးပြီးပါပြီ ✓");
+    }
+
     function copyFullSignal() {
       if (!lastSignalData) return;
       const d = lastSignalData;
       const msg = [
-        `📊 ${d.pair || "XAUUSD"} (${d.timeframe || "-"})`,
+        `📊 ${d.pair || "XAUUSD"} (${d.timeframe || "-"}) • ${d.session || "Session"}`,
         `📡 ${d.execution_mode || "-"} — ${d.signal_title || "-"}`,
         `🎯 Entry: ${d.entry_price || "-"}`,
         `🛑 SL: ${d.stop_loss || "-"}`,
+        `⚠️ Invalidation: ${d.invalidation || "-"}`,
         `✅ TP1: ${d.tp1 || "-"}`,
         `✅ TP2: ${d.tp2 || "-"}`,
         `✅ TP3: ${d.tp3 || "-"}`,
-        `⚖️ R:R (TP2): ${d.calc_rr2 || "-"}`,
+        `⚖️ R:R (TP2): ${d.calc_rr2 || "-"} | 🧮 Est. Lot: ${d.calc_lot || "0.01 Lot"}`,
         `📝 ${d.reason || "-"}`,
         `✨ Lin Technology < Admin Lin >`
       ].join("\n");
       navigator.clipboard.writeText(msg);
       alert("Full Signal Copy ကူးပြီးပါပြီ ✓");
+    }
+
+    function saveSignalToHistory(data) {
+      try {
+        const prev = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        const entry = {
+          ...data,
+          saved_at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+        const next = [entry, ...prev].slice(0, 8);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+        renderHistory();
+      } catch (e) {}
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("historyList");
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      } catch (e) {}
+
+      if (!list.length) {
+        box.innerHTML = `<div class="placeholder-text" style="padding:10px 0;">No signal history yet.</div>`;
+        return;
+      }
+
+      box.innerHTML = "";
+      list.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.onclick = () => applySignalToUI(item, false);
+        div.innerHTML = `
+          <div>
+            <div style="font-size:12.5px; font-weight:800;">${escapeHtml(item.pair || "XAUUSD")} • ${escapeHtml(item.execution_mode || "-")}</div>
+            <div style="font-size:11px; color:var(--muted);">Entry: ${escapeHtml(item.entry_price || "-")} • R:R ${escapeHtml(item.calc_rr2 || "-")}</div>
+          </div>
+          <div style="text-align:right; font-size:11px; color:var(--muted);">${escapeHtml(item.saved_at || `#${idx + 1}`)}</div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function applySignalToUI(data, shouldSave = true) {
+      const bias = (data.bias || "neutral").toLowerCase();
+      const rr1 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp1, bias) || "-";
+      const rr2 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp2, bias) || "-";
+      const rr3 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp3, bias) || "-";
+      const riskPts = getRiskPoints(data.entry_price, data.stop_loss);
+
+      data.calc_rr2 = rr2;
+      data.risk_points = riskPts;
+      lastSignalData = data;
+
+      document.getElementById("resPair").textContent = (data.pair || "XAUUSD").toUpperCase();
+      document.getElementById("resTimeframe").textContent = data.timeframe || "-";
+      document.getElementById("resConfidence").textContent = `Confidence: ${data.confidence || "Medium"}`;
+      document.getElementById("resSession").textContent = `🕒 Session: ${data.session || "Standard"}`;
+      document.getElementById("resRange").textContent = `📍 Zone: ${data.dealing_range || "-"}`;
+      document.getElementById("resInvalidation").textContent = `⚠️ Inv: ${data.invalidation || data.stop_loss || "-"}`;
+
+      document.getElementById("resSignal").textContent = data.signal_title || "No Clear Setup";
+      document.getElementById("resOrderType").textContent = (data.execution_mode || "NO TRADE").toUpperCase();
+      document.getElementById("resEntry").textContent = data.entry_price || "-";
+      document.getElementById("resSL").textContent = data.stop_loss || "-";
+      document.getElementById("resRR").textContent = rr2;
+      document.getElementById("resRiskDist").textContent = isNaN(riskPts) ? "-" : `${riskPts.toFixed(2)} pts`;
+
+      document.getElementById("resTP1").textContent = data.tp1 || "-";
+      document.getElementById("resRR1").textContent = `R:R ${rr1}`;
+      document.getElementById("resTP2").textContent = data.tp2 || "-";
+      document.getElementById("resRR2").textContent = `R:R ${rr2}`;
+      document.getElementById("resTP3").textContent = data.tp3 || "-";
+      document.getElementById("resRR3").textContent = `R:R ${rr3}`;
+
+      document.getElementById("resReason").textContent = data.reason || "-";
+
+      const tagsBox = document.getElementById("confluenceTags");
+      tagsBox.innerHTML = "";
+      if (Array.isArray(data.confluences)) {
+        data.confluences.forEach((tag) => {
+          const span = document.createElement("span");
+          span.className = "c-tag";
+          span.textContent = "✓ " + tag;
+          tagsBox.appendChild(span);
+        });
+      }
+
+      const banner = document.getElementById("signalBanner");
+      banner.className = "signal-banner " + (bias === "bullish" ? "bullish" : bias === "bearish" ? "bearish" : "neutral");
+
+      updateLotCalculator();
+      document.getElementById("resultCard").style.display = "block";
+
+      if (shouldSave) {
+        saveSignalToHistory(data);
+      }
     }
 
     function getModeInstruction() {
@@ -1068,48 +1408,7 @@ Return ONLY valid JSON matching this exact schema:
 
         const raw = json.candidates[0].content.parts[0].text;
         const data = JSON.parse(raw);
-        const bias = (data.bias || "neutral").toLowerCase();
-
-        const rr1 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp1, bias) || "-";
-        const rr2 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp2, bias) || "-";
-        const rr3 = computeAccurateRR(data.entry_price, data.stop_loss, data.tp3, bias) || "-";
-        data.calc_rr2 = rr2;
-        lastSignalData = data;
-
-        document.getElementById("resPair").textContent = (data.pair || "XAUUSD").toUpperCase();
-        document.getElementById("resTimeframe").textContent = data.timeframe || "-";
-        document.getElementById("resConfidence").textContent = `Confidence: ${data.confidence || "Medium"}`;
-        document.getElementById("resSignal").textContent = data.signal_title || "No Clear Setup";
-        document.getElementById("resOrderType").textContent = (data.execution_mode || "NO TRADE").toUpperCase();
-        document.getElementById("resEntry").textContent = data.entry_price || "-";
-        document.getElementById("resSL").textContent = data.stop_loss || "-";
-        document.getElementById("resRR").textContent = rr2;
-        document.getElementById("resRange").textContent = data.dealing_range || "-";
-
-        document.getElementById("resTP1").textContent = data.tp1 || "-";
-        document.getElementById("resRR1").textContent = `R:R ${rr1}`;
-        document.getElementById("resTP2").textContent = data.tp2 || "-";
-        document.getElementById("resRR2").textContent = `R:R ${rr2}`;
-        document.getElementById("resTP3").textContent = data.tp3 || "-";
-        document.getElementById("resRR3").textContent = `R:R ${rr3}`;
-
-        document.getElementById("resReason").textContent = data.reason || "-";
-
-        const tagsBox = document.getElementById("confluenceTags");
-        tagsBox.innerHTML = "";
-        if (Array.isArray(data.confluences)) {
-          data.confluences.forEach((tag) => {
-            const span = document.createElement("span");
-            span.className = "c-tag";
-            span.textContent = "✓ " + tag;
-            tagsBox.appendChild(span);
-          });
-        }
-
-        const banner = document.getElementById("signalBanner");
-        banner.className = "signal-banner " + (bias === "bullish" ? "bullish" : bias === "bearish" ? "bearish" : "neutral");
-
-        document.getElementById("resultCard").style.display = "block";
+        applySignalToUI(data, true);
       } catch (err) {
         alert("Error: " + err.message);
       } finally {
