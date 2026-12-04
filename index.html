@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="my" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lin Technology — XAUUSD ICT/SMC Chart Scanner</title>
+  <title>Lin Technology — XAUUSD ICT/SMC Scanner</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
+    :root[data-theme="dark"] {
       --bg: #0b0f17;
       --card: #131a26;
       --card-2: #182232;
@@ -17,6 +17,20 @@
       --accent-2: #10b981;
       --danger: #ef4444;
       --warn: #f59e0b;
+      --out-bg: #0d131d;
+    }
+    :root[data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-2: #059669;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --out-bg: #f8fafc;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,9 +40,10 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     .app {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -42,18 +57,46 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .title { font-size: 15px; font-weight: 700; }
     .sub { font-size: 12px; color: var(--muted); }
-    .badge {
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
       background: rgba(59, 130, 246, 0.15);
-      color: #93c5fd;
+      color: var(--accent);
       border: 1px solid rgba(59, 130, 246, 0.35);
-      padding: 4px 8px;
+      padding: 4px 9px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
     }
+    .token-pill {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-2);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .mini-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--accent); }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -78,7 +121,7 @@
     }
     .upload-slot {
       background: var(--card-2);
-      border: 1.5px dashed #334563;
+      border: 1.5px dashed var(--border);
       border-radius: 10px;
       padding: 10px;
       min-height: 132px;
@@ -103,20 +146,12 @@
       border-radius: 7px;
       display: block;
     }
-    .slot-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-    }
-    .slot-hint {
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .slot-tag { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+    .slot-hint { font-size: 11px; color: var(--muted); }
     .clear-btn {
       margin-top: 6px;
       background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
+      color: var(--danger);
       border: 1px solid rgba(239, 68, 68, 0.35);
       border-radius: 6px;
       padding: 2px 7px;
@@ -126,6 +161,11 @@
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
     input, select, textarea {
@@ -138,11 +178,9 @@
       font-size: 13px;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     textarea {
-      min-height: 115px;
+      min-height: 110px;
       resize: vertical;
       font-size: 12px;
       line-height: 1.45;
@@ -155,28 +193,14 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.2s ease;
     }
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-    .btn-send {
-      background: var(--accent-2);
-      color: #062116;
-      margin-top: 8px;
-    }
-    .status {
-      font-size: 12px;
-      color: var(--muted);
-      min-height: 18px;
-    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-send { background: var(--accent-2); color: #052016; margin-top: 8px; }
+    .btn-warn { background: var(--warn); color: #1f1300; }
+    .status { font-size: 12px; color: var(--muted); min-height: 18px; }
     .output-box {
-      background: #0d131d;
+      background: var(--out-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
@@ -185,6 +209,16 @@
       line-height: 1.5;
       min-height: 90px;
     }
+    .admin-panel {
+      background: var(--card);
+      border: 1px solid var(--warn);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .admin-panel.open { display: flex; }
     .hidden-input { display: none; }
   </style>
 </head>
@@ -195,9 +229,43 @@
         <div class="title">Lin Technology Trading</div>
         <div class="sub">XAUUSD ICT/SMC 1H + 15m Scanner</div>
       </div>
-      <div class="badge" id="chartCountBadge">0 / 2 Charts</div>
+      <div class="header-actions">
+        <span class="token-pill" id="tokenBadge">Tokens: 10</span>
+        <span class="pill" id="chartCountBadge">0 / 2 Charts</span>
+        <button type="button" class="mini-btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+        <button type="button" class="mini-btn" onclick="toggleAdminAuth()">🛡️ Admin</button>
+      </div>
     </div>
 
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+      <div class="label">
+        <span>🛡️ Admin Control Panel</span>
+        <button type="button" class="clear-btn" style="margin-top:0;" onclick="closeAdminPanel()">Close</button>
+      </div>
+      <div class="row-2">
+        <div>
+          <div class="label" style="margin-bottom:4px;"><span>Target User / Label</span></div>
+          <input type="text" id="adminTargetUser" value="Current User" />
+        </div>
+        <div>
+          <div class="label" style="margin-bottom:4px;"><span>Grant / Add Tokens</span></div>
+          <input type="number" id="adminGrantAmount" value="10" min="1" />
+        </div>
+      </div>
+      <div class="row-3">
+        <button type="button" class="mini-btn" style="padding:8px;" onclick="grantTokens()">+ ချပေးမယ်</button>
+        <button type="button" class="mini-btn" style="padding:8px;" onclick="setExactTokens()">Set Balance</button>
+        <button type="button" class="mini-btn" style="padding:8px;" onclick="resetTokensDefault()">Reset (10)</button>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom:4px;"><span>Admin PIN (Change if needed)</span></div>
+        <input type="password" id="adminPinInput" placeholder="Enter Admin PIN (default: admin123)" />
+      </div>
+      <div class="status" id="adminStatus">Admin panel ready.</div>
+    </div>
+
+    <!-- Main Scanner Card -->
     <div class="card">
       <div class="label">
         <span>Chart Screenshots (1 Chart or 2 Charts: 1H + 15m)</span>
@@ -265,7 +333,7 @@
    - Set logical SL beyond structural invalidation and TP1–TP3 toward opposing liquidity levels.</textarea>
       </div>
 
-      <button type="button" class="btn btn-primary" id="scanBtn" onclick="analyzeCharts()">Scan Chart(s)</button>
+      <button type="button" class="btn btn-primary" id="scanBtn" onclick="analyzeCharts()">Scan Chart(s) (1 Token)</button>
       <div class="status" id="statusText"></div>
     </div>
 
@@ -283,9 +351,89 @@
       tg.expand();
     }
 
+    const ADMIN_PIN = "admin123";
     const chartData = { 1: null, 2: null };
 
-    // Load saved API key if present
+    // Theme init
+    const savedTheme = localStorage.getItem("lin_theme") || "dark";
+    applyTheme(savedTheme);
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("lin_theme", theme);
+      const btn = document.getElementById("themeBtn");
+      btn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+
+    // Token management init
+    function getTokens() {
+      const raw = localStorage.getItem("lin_user_tokens");
+      if (raw === null) {
+        localStorage.setItem("lin_user_tokens", "10");
+        return 10;
+      }
+      const num = parseInt(raw, 10);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function setTokens(val) {
+      const safe = Math.max(0, parseInt(val, 10) || 0);
+      localStorage.setItem("lin_user_tokens", String(safe));
+      document.getElementById("tokenBadge").textContent = `Tokens: ${safe}`;
+      return safe;
+    }
+
+    setTokens(getTokens());
+
+    // Admin panel controls
+    function toggleAdminAuth() {
+      const panel = document.getElementById("adminPanel");
+      if (panel.classList.contains("open")) {
+        panel.classList.remove("open");
+        return;
+      }
+      const pinInput = document.getElementById("adminPinInput").value.trim();
+      const entered = pinInput || prompt("Admin PIN ရိုက်ထည့်ပါ:");
+      if (entered === ADMIN_PIN) {
+        panel.classList.add("open");
+        document.getElementById("adminStatus").textContent = "Admin access granted.";
+      } else {
+        alert("Admin PIN မှားနေပါတယ်။");
+      }
+    }
+
+    function closeAdminPanel() {
+      document.getElementById("adminPanel").classList.remove("open");
+    }
+
+    function grantTokens() {
+      const addVal = parseInt(document.getElementById("adminGrantAmount").value, 10) || 0;
+      const userLabel = document.getElementById("adminTargetUser").value.trim() || "Current User";
+      const updated = setTokens(getTokens() + addVal);
+      document.getElementById("adminStatus").textContent = `${userLabel} အတွက် +${addVal} token ချပေးပြီးပါပြီ (Balance: ${updated}).`;
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify({ type: "admin_grant_token", target: userLabel, added: addVal, balance: updated }));
+      }
+    }
+
+    function setExactTokens() {
+      const exactVal = parseInt(document.getElementById("adminGrantAmount").value, 10) || 0;
+      const userLabel = document.getElementById("adminTargetUser").value.trim() || "Current User";
+      const updated = setTokens(exactVal);
+      document.getElementById("adminStatus").textContent = `${userLabel} Token balance ကို ${updated} သို့ သတ်မှတ်ပြီးပါပြီ။`;
+    }
+
+    function resetTokensDefault() {
+      const updated = setTokens(10);
+      document.getElementById("adminStatus").textContent = `Token balance ကို ${updated} သို့ ပြန်သတ်မှတ်ပြီးပါပြီ။`;
+    }
+
+    // Load saved API key
     const savedKey = localStorage.getItem("lin_gemini_api_key");
     if (savedKey) {
       document.getElementById("apiKey").value = savedKey;
@@ -367,6 +515,12 @@
       const outputBox = document.getElementById("outputBox");
       const scanBtn = document.getElementById("scanBtn");
       const sendBotBtn = document.getElementById("sendBotBtn");
+
+      const currentTokens = getTokens();
+      if (currentTokens <= 0) {
+        statusText.textContent = "Token ကုန်သွားပါပြီ။ Admin Panel မှ Token ချပေးပြီးမှ ထပ်စစ်ပါ။";
+        return;
+      }
 
       const activeCharts = [];
       if (chartData[1]) activeCharts.push({ label: "Chart 1 (1H / Main)", ...chartData[1] });
@@ -450,8 +604,9 @@ Format your final output cleanly in this exact style:
             ? data.candidates[0].content.parts.map((p) => p.text || "").join("").trim()
             : "";
 
+        const remaining = setTokens(getTokens() - 1);
         outputBox.textContent = resultText || "အဖြေ ထွက်မလာပါ။ ထပ်စမ်းကြည့်ပါ။";
-        statusText.textContent = `ပြီးပါပြီ (${activeCharts.length} chart analyzed).`;
+        statusText.textContent = `ပြီးပါပြီ (${activeCharts.length} chart analyzed) • Remaining Tokens: ${remaining}`;
         if (resultText) {
           sendBotBtn.disabled = false;
         }
@@ -468,7 +623,7 @@ Format your final output cleanly in this exact style:
       if (!signalText) return;
 
       if (tg && typeof tg.sendData === "function") {
-        tg.sendData(JSON.stringify({ type: "signal_output", signal: signalText }));
+        tg.sendData(JSON.stringify({ type: "signal_output", signal: signalText, tokens: getTokens() }));
         statusText.textContent = "Telegram Bot ဆီ Signal ပို့လိုက်ပါပြီ။";
       } else {
         navigator.clipboard?.writeText(signalText);
