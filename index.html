@@ -197,7 +197,6 @@
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-send { background: var(--accent-2); color: #052016; margin-top: 8px; }
-    .btn-warn { background: var(--warn); color: #1f1300; }
     .status { font-size: 12px; color: var(--muted); min-height: 18px; }
     .output-box {
       background: var(--out-bg);
@@ -579,7 +578,7 @@ Format your final output cleanly in this exact style:
       });
 
       try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
         const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
